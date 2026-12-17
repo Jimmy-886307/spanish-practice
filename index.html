@@ -253,6 +253,40 @@
         .x-es { font-size: 21px; }
         .x-ex .x-es, .x-line .x-es { font-size: 19px; }
       }
+
+      /* ---- 目录 & 发音入门 ---- */
+      .x-toc { display: grid; gap: 12px; }
+      .x-toc h3 { font: var(--type-heading); margin: 0 0 6px; }
+      .x-toc__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+      .x-toc__a { display: block; min-height: var(--tap); padding: 9px 12px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); text-decoration: none; }
+      .x-toc__a b { display: block; font: var(--type-label); font-weight: var(--weight-medium); }
+      .x-toc__a span { display: block; font: var(--type-small); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .x-fab { position: fixed; right: 14px; bottom: 18px; z-index: 40; display: none; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on); font: var(--type-label); text-decoration: none; box-shadow: var(--hark-shadow); }
+      .x-fab.is-on { display: inline-flex; }
+      .x-abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+      .x-lt { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70px; padding: 6px 2px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); cursor: pointer; }
+      .x-lt b { font: var(--weight-bold) 26px/1.1 var(--sans); }
+      .x-lt span { font: var(--type-small); color: var(--text-secondary); }
+      .x-lt.x-on, .x-syl.x-on { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-lt.x-on span { color: var(--text-primary-on); }
+      .x-ltd { grid-column: 1 / -1; padding: 14px; border-radius: var(--r-s); background: var(--fill-tertiary); }
+      .x-ltd__big { font: var(--weight-bold) 34px/1.1 var(--sans); margin: 0 0 4px; }
+      .x-ltd p { margin: 4px 0; font: var(--type-body); }
+      .x-ltd .x-row-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .x-srow { padding: 12px 0; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-srow:last-child { border-bottom: 0; }
+      .x-srow__h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+      .x-srow__h b { font: var(--weight-bold) 20px/1.2 var(--sans); min-width: 40px; }
+      .x-syls { display: flex; flex-wrap: wrap; gap: 6px; }
+      .x-syl { min-width: 58px; min-height: 48px; padding: 0 12px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); font: var(--weight-medium) 20px/1 var(--sans); cursor: pointer; }
+      .x-snote { margin: 8px 0 0; font: var(--type-small); color: var(--text-secondary); }
+      .x-sex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .x-sex .x-syl { font: var(--type-label); min-height: var(--tap); }
+      .x-sex .x-syl small { color: var(--text-secondary); margin-left: 6px; font-weight: 400; }
+      .x-sex .x-syl.x-on small { color: var(--text-primary-on); }
+      .x-sgrp { margin-top: 14px; scroll-margin-top: 80px; }
+      .x-sgrp > h3 { font: var(--type-heading); margin: 0 0 2px; }
+      .x-sgrp > p { margin: 0 0 6px; font: var(--type-small); color: var(--text-secondary); }
     </style>
   </head>
   <body>
@@ -278,6 +312,7 @@
               <button type="button" data-shadow-n="3" aria-pressed="false">3×</button>
             </span>
             <button type="button" class="x-toggle" id="markmode" aria-pressed="false" aria-label="标词模式">✎ 标词</button>
+            <a class="x-toggle" href="#toc" aria-label="目录">☰ 目录</a>
             <a class="x-toggle" href="#review" aria-label="难词本">★ 难词 <span id="hardcount">0</span></a>
             <span class="x-spacer"></span>
             <button type="button" class="x-toggle x-stop" id="stopall">停止</button>
@@ -299,7 +334,22 @@
 
         <p class="fineprint">点圆形按钮播放整句，单词会随声音高亮；点任意单词只听这个词。“重复”开启后每句播两遍，中间停 1 秒。“跟读模式”开启后，每句播完会留出句长 1.5 倍（至少 2 秒）的空白让你大声跟读，可选每句练 1–3 遍。点 ☆ 标记整句；长按单词或开“标词模式”后点单词，可标记难词。点“🎤 跟读”直接开始听你读（不先播录音），读到的词即时变绿，黄色标记是下一个词；读完、停顿 2.5 秒或满 15 秒自动停下并逐词打分：读错的词自动进难词本，低于 70% 的句子自动标星。</p>
 
+        <section class="section" id="toc" data-nav="目录">
+          <div class="head"><h2>章节目录</h2><p class="head__sub">想学哪里就点哪里。右下角的“☰ 目录”随时带你回来。</p></div>
+          <div class="x-toc" id="tocbody"></div>
+        </section>
+
         <div id="lessons"></div>
+
+        <section class="section" id="abc" data-nav="字母表">
+          <div class="head"><h2>字母表</h2><p class="head__sub">点字母听读音，下面会出现中文近似音、发音要点和例词。</p></div>
+          <div class="x-abc" id="abcgrid"></div>
+        </section>
+
+        <section class="section" id="sil" data-nav="拼读表">
+          <div class="head"><h2>拼读表</h2><p class="head__sub">像拼音一样：辅音 + 元音。点格子听一个音，点“▶ 整行”连着听 ma me mi mo mu。</p></div>
+          <div id="silbody"></div>
+        </section>
 
         <section class="section" id="review" data-nav="难词本">
           <div class="head">
@@ -324,6 +374,7 @@
           </div>
         </section>
       </main>
+      <a class="x-fab" id="fab" href="#toc">☰ 目录</a>
       <footer class="foot">
         <p>跟着读，大声说。¡Dale!</p>
         <nav aria-label="回到各课" data-auto></nav>
@@ -1639,5 +1690,113 @@
       })();
     </script>
     <script src="hark.js"></script>
+
+    <script src="abc_data.js"></script>
+    <script>
+      (function () {
+        var ABC = window.ABC || { letters: [], groups: [] }, AA = window.ABC_AUDIO || {};
+        var au = new Audio(), on = null, qtok = 0;
+        function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+        function stopMain() { var b = document.getElementById("stopall"); if (b) b.click(); }
+        document.addEventListener("play", function (e) { if (e.target !== au) { qtok++; au.pause(); mark(null); } }, true);
+        function mark(b) { if (on) on.classList.remove("x-on"); on = b; if (b) b.classList.add("x-on"); }
+        function play(key, btn) {
+          return new Promise(function (res) {
+            if (!AA[key]) return res();
+            stopMain(); au.pause(); au.src = AA[key]; mark(btn);
+            au.onended = function () { mark(null); res(); };
+            au.onerror = function () { mark(null); res(); };
+            var p = au.play(); if (p && p.catch) p.catch(function () { mark(null); res(); });
+          });
+        }
+        function seq(list) {
+          var my = ++qtok;
+          (async function () {
+            for (var i = 0; i < list.length; i++) {
+              if (my !== qtok) return;
+              await play(list[i][0], list[i][1]);
+              await new Promise(function (r) { setTimeout(r, 350); });
+            }
+          })();
+        }
+        function btn(c, label, key) {
+          var b = el("button", c); b.type = "button";
+          if (typeof label === "string") b.textContent = label; else b.appendChild(label);
+          b.addEventListener("click", function (ev) { ev.stopPropagation(); qtok++; play(key, b); });
+          return b;
+        }
+        // 字母表
+        var grid = document.getElementById("abcgrid"), detail = null;
+        ABC.letters.forEach(function (L) {
+          var t = el("button", "x-lt"); t.type = "button";
+          t.appendChild(el("b", null, L.l === "CH" || L.l === "LL" || L.l === "RR" ? L.l.charAt(0) + L.l.slice(1).toLowerCase() : L.l + " " + L.l.toLowerCase()));
+          t.appendChild(el("span", null, L.name));
+          t.addEventListener("click", function () {
+            qtok++; play(L.an, t);
+            if (detail) detail.remove();
+            detail = el("div", "x-ltd");
+            detail.appendChild(el("p", "x-ltd__big", L.l + "  ·  " + L.name));
+            detail.appendChild(el("p", null, "中文近似：" + L.zh));
+            detail.appendChild(el("p", null, L.tip));
+            var r = el("div", "x-row-btns");
+            r.appendChild(btn("x-toggle", "▶ 读音 " + L.name, L.an));
+            r.appendChild(btn("x-toggle", "▶ 例词 " + L.ex + "（" + L.exzh + "）", L.aw));
+            detail.appendChild(r);
+            // insert after the last tile of this visual row
+            var tiles = [].slice.call(grid.querySelectorAll(".x-lt")), top = t.offsetTop, after = t;
+            tiles.forEach(function (x) { if (x.offsetTop === top) after = x; });
+            after.after(detail);
+          });
+          grid.appendChild(t);
+        });
+        // 拼读表
+        var sb = document.getElementById("silbody");
+        ABC.groups.forEach(function (g) {
+          var box = el("div", "x-sgrp"); box.id = g.id;
+          box.appendChild(el("h3", null, g.t)); box.appendChild(el("p", null, g.sub));
+          var card = el("div", "x-card");
+          g.rows.forEach(function (r) {
+            var row = el("div", "x-srow"), h = el("div", "x-srow__h");
+            h.appendChild(el("b", null, r.c));
+            var cells = [];
+            var whole = el("button", "x-toggle", "▶ 整行"); whole.type = "button";
+            h.appendChild(whole); row.appendChild(h);
+            var sy = el("div", "x-syls");
+            r.sy.forEach(function (x) { var b = btn("x-syl", x.t, x.a); cells.push([x.a, b]); sy.appendChild(b); });
+            whole.addEventListener("click", function () { seq(cells); });
+            row.appendChild(sy);
+            if (r.note) row.appendChild(el("p", "x-snote", r.note));
+            if (r.ex && r.ex.length) {
+              var ex = el("div", "x-sex");
+              r.ex.forEach(function (e) {
+                var f = document.createDocumentFragment(); f.appendChild(document.createTextNode("▶ " + e.t)); f.appendChild(el("small", null, e.zh));
+                ex.appendChild(btn("x-syl", f, e.a));
+              });
+              row.appendChild(ex);
+            }
+            card.appendChild(row);
+          });
+          box.appendChild(card); sb.appendChild(box);
+        });
+        // 目录
+        var tb = document.getElementById("tocbody");
+        function link(href, title, sub) { var a = el("a", "x-toc__a"); a.href = href; a.appendChild(el("b", null, title)); if (sub) a.appendChild(el("span", null, sub)); return a; }
+        function block(title, links) { var c = el("div", "x-card"); c.appendChild(el("h3", null, title)); var l = el("div", "x-toc__list"); links.forEach(function (x) { l.appendChild(x); }); c.appendChild(l); return c; }
+        var pron = [link("#abc", "字母表", "27 个字母 + ch、ll、rr，点了就发音")];
+        ABC.groups.forEach(function (g) { pron.push(link("#" + g.id, g.t, g.sub)); });
+        tb.appendChild(block("发音入门", pron));
+        var LS = window.LESSONS || [], ls = [];
+        LS.forEach(function (L, i) {
+          var first = (L.items && L.items[0] && L.items[0].zh) || "";
+          ls.push(link("#lesson-" + (i + 1), L.lesson, first.replace(/（.*?）/g, "")));
+        });
+        tb.appendChild(block("课程（" + LS.length + " 课）", ls));
+        tb.appendChild(block("复习", [link("#review", "我的难词本", "标过星的词和句子")]));
+        // 浮动目录按钮
+        var fab = document.getElementById("fab"), toc = document.getElementById("toc");
+        function fabCheck() { var r = toc.getBoundingClientRect(); fab.classList.toggle("is-on", r.bottom < 0); }
+        window.addEventListener("scroll", fabCheck, { passive: true }); fabCheck();
+      })();
+    </script>
   </body>
 </html>
