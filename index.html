@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jimmy的西语练习</title>
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      .x-bar {
+        position: sticky; top: 0; z-index: 20;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+        margin: 0 0 16px; padding: 5px 6px;
+        border: 1px solid var(--stroke-secondary); border-radius: var(--r-m);
+        background: var(--mat-regular);
+        -webkit-backdrop-filter: var(--hark-blur); backdrop-filter: var(--hark-blur);
+        box-shadow: var(--hark-shadow);
+      }
+      .x-bar__label { font: var(--type-small); color: var(--text-secondary); margin-right: 2px; }
+      .x-seg { display: inline-flex; border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); overflow: hidden; }
+      .x-seg button, .x-toggle {
+        min-height: var(--tap); min-width: var(--tap); padding: 0 14px;
+        font: var(--type-label); color: var(--text-primary);
+        background: transparent; border: 0; cursor: pointer;
+      }
+      .x-toggle { border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); }
+      .x-seg button[aria-pressed="true"], .x-toggle[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-bar__row {
+        flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      .x-bar__row::-webkit-scrollbar { display: none; }
+      .x-bar__row > * { flex: none; }
+      .x-bar .x-toggle, .x-bar .x-seg button { padding: 0 11px; min-width: 0; font: var(--type-small); white-space: nowrap; }
+      .x-bar .x-seg button { padding: 0 9px; min-width: var(--tap); }
+      .x-bar .x-toggle[aria-pressed="true"] { border-color: var(--fill-primary); font-weight: var(--weight-medium); }
+      .x-speed { font-variant-numeric: tabular-nums; gap: 4px; }
+      .x-speed svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2; }
+      .x-speed[aria-expanded="true"] { background: var(--fill-tertiary); }
+      .x-rates {
+        position: absolute; top: calc(100% + 6px); left: 6px; z-index: 30;
+        display: none; grid-template-columns: repeat(3, auto); gap: 6px; padding: 8px;
+        border: 1px solid var(--stroke-secondary); border-radius: var(--r-m);
+        background: var(--fill-primary-on); box-shadow: var(--hark-shadow);
+      }
+      .x-rates.is-open { display: grid; }
+      .x-rates button {
+        min-height: var(--tap); min-width: 64px; padding: 0 10px;
+        font: var(--type-label); font-variant-numeric: tabular-nums; color: var(--text-primary);
+        background: transparent; border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); cursor: pointer;
+      }
+      .x-rates button[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); font-weight: var(--weight-bold); }
+      .x-spacer { flex: 1 0 0; min-width: 0; }
+      .x-bar .x-stop { display: none; }
+      .x-playing .x-bar .x-stop, .x-bar.x-playing .x-stop { display: inline-flex; }
+
+      .x-items { display: grid; gap: 10px; }
+      .x-card { padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); }
+      .x-sent { display: block; }
+      .x-es { margin: 0; font: var(--weight-medium) 24px/1.35 var(--sans); overflow-wrap: anywhere; }
+      .x-ex .x-es, .x-line .x-es { font: var(--weight-medium) var(--size-heading)/1.35 var(--sans); }
+      .x-tools { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 2px; }
+      .x-tools .x-who { margin: 0 auto 0 0; }
+      .x-tools .x-play, .x-tools .x-star { width: var(--tap); height: var(--tap); }
+      .x-tools .x-play { background: transparent; color: var(--text-primary-on); position: relative; }
+      .x-tools .x-play::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--fill-primary); }
+      .x-tools .x-play:disabled::before { opacity: .4; }
+      .x-tools .x-play svg { position: relative; width: 14px; height: 14px; }
+      .x-tools .x-star svg { width: 18px; height: 18px; }
+      .x-tools .x-mic { min-height: var(--tap); padding: 0 12px; font: var(--type-small); }
+      .x-use { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+      .x-use.is-open { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+      .x-gbox { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--fill-tertiary); }
+      .x-gram {
+        margin: 0; font: var(--weight-regular) 13.5px/1.55 var(--sans); color: var(--text-primary);
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+      }
+      .x-gram.is-open { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+      .x-gram b { font-weight: var(--weight-medium); color: var(--text-secondary); margin-right: 6px; }
+      .x-more {
+        display: none; min-height: var(--tap); min-width: var(--tap); padding: 0 2px; margin: -6px 0;
+        font: var(--type-caption); font-weight: var(--weight-medium); color: var(--text-primary);
+        background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+      }
+      .x-more.is-needed { display: inline-block; }
+      .x-w {
+        display: inline-block; padding: 0 3px; margin: 0 -1px; border-radius: 6px; cursor: pointer;
+        transition: background-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+      }
+      .x-w.x-done { background: color-mix(in srgb, var(--fill-system-green) 22%, transparent); }
+      .x-w.x-on { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-play {
+        flex: none; width: var(--tap); height: var(--tap); border-radius: 50%;
+        display: grid; place-items: center; border: 0; cursor: pointer;
+        background: var(--fill-primary); color: var(--text-primary-on);
+      }
+      .x-play svg { width: 18px; height: 18px; fill: currentColor; }
+      .x-play .x-i-stop, .x-play.is-playing .x-i-play { display: none; }
+      .x-play.is-playing .x-i-stop { display: block; }
+      .x-zh { margin-top: 2px; font: var(--type-body); color: var(--text-secondary); }
+      .x-use { margin-top: 6px; font: var(--weight-regular) var(--size-meta)/1.5 var(--sans); color: var(--text-secondary); }
+      .x-use b { font-weight: var(--weight-medium); color: var(--text-primary); margin-right: 6px; }
+      .x-gloss { display: flex; flex-wrap: wrap; column-gap: 4px; row-gap: 0; margin: 2px 0 -6px; padding: 0; list-style: none; }
+      .x-gloss li { display: contents; }
+      .x-chip {
+        display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); padding: 0;
+        border: 0; background: transparent; color: var(--text-primary);
+        font: var(--weight-regular) var(--size-meta)/1.5 var(--sans); text-align: left; cursor: pointer;
+      }
+      .x-chip__in {
+        display: inline-flex; gap: 4px; align-items: baseline; padding: 3px 7px;
+        border: 1px solid var(--stroke-secondary); border-radius: 8px; background: var(--fill-primary-on);
+        transition: background-color var(--dur-quick) var(--ease-out);
+      }
+      .x-chip b { font-weight: var(--weight-bold); }
+      .x-chip__zh { color: var(--text-secondary); }
+      .x-chip.x-on .x-chip__in { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-chip.x-on .x-chip__zh { color: var(--text-primary-on); }
+      .x-ex { margin-top: 10px; padding: 12px; border-radius: var(--r-s); background: var(--fill-primary-on); }
+      .x-ex .x-chip__in { background: var(--fill-tertiary); border-color: transparent; }
+      .x-ex .x-chip.x-on .x-chip__in { background: var(--fill-primary); }
+      .x-tag { margin-bottom: 4px; font: var(--type-tag); color: var(--text-secondary); }
+      .x-dialog { margin-top: 16px; }
+      .x-dialog__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+      .x-dialog__head h3 { font: var(--type-heading); }
+      .x-line { padding: 10px 0; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-line:last-child { border-bottom: 0; padding-bottom: 0; }
+      .x-who {
+        flex: none; display: grid; place-items: center; width: 26px; height: 26px;
+        border-radius: 50%; border: 1px solid var(--stroke-primary); font: var(--type-tag);
+      }
+      .x-vocab { margin-top: 16px; }
+      .x-vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; margin-top: 8px; }
+      .x-vrow {
+        display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 8px; width: 100%;
+        text-align: left; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s);
+        background: var(--fill-primary-on); color: var(--text-primary); cursor: pointer;
+        transition: border-color var(--dur-quick) var(--ease-out);
+      }
+      .x-vrow:disabled { cursor: default; opacity: .6; }
+      .x-vrow.is-playing { border-color: var(--stroke-primary); }
+      .x-vrow__ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-vrow__ic svg { width: 12px; height: 12px; fill: currentColor; }
+      .x-vrow__ic .x-i-stop, .x-vrow.is-playing .x-i-play { display: none; }
+      .x-vrow.is-playing .x-i-stop { display: block; }
+      .x-vrow__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .x-vrow__txt { gap: 0; }
+      .x-vrow__es { font: var(--weight-bold) var(--size-body)/1.35 var(--sans); overflow-wrap: anywhere; }
+      .x-vrow__es .x-w { cursor: inherit; }
+      .x-vrow__zh { font: var(--weight-regular) var(--size-meta)/1.35 var(--sans); color: var(--text-secondary); }
+      .x-vitem { gap: 2px; }
+      .x-vitem .x-star, .x-vitem .x-mic--ic { width: var(--tap); height: var(--tap); min-height: var(--tap); }
+      .x-vitem .x-star svg { width: 18px; height: 18px; }
+      .x-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+      .x-shadow-n { display: none; }
+      .x-shadow-on .x-shadow-n { display: inline-flex; }
+      .x-turn { display: none; flex-basis: 100%; align-items: center; gap: 10px; font: var(--type-label); }
+      .x-turn.is-on { display: flex; }
+      .x-turn__track { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--fill-tertiary); overflow: hidden; }
+      .x-turn__fill { height: 100%; background: var(--fill-system-orange); transform-origin: left center; }
+      .x-turn__sec { font: var(--type-small); color: var(--text-secondary); min-width: 4em; text-align: right; }
+      .x-turn-now { outline: 2px solid var(--fill-system-orange); outline-offset: 4px; border-radius: 6px; }
+      .x-w { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+      .x-w.x-hard { background: color-mix(in srgb, var(--fill-system-orange) 22%, transparent); box-shadow: inset 0 -2px 0 var(--fill-system-orange); }
+      .x-w.x-hard.x-done { background: color-mix(in srgb, var(--fill-system-green) 22%, transparent); }
+      .x-w.x-hard.x-on { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-marking .x-w { cursor: copy; }
+      .x-star {
+        flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center;
+        border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer;
+      }
+      .x-star svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+      .x-star[aria-pressed="true"] { color: var(--fill-system-orange); }
+      .x-star[aria-pressed="true"] svg { fill: currentColor; }
+      .x-vitem { display: flex; align-items: center; gap: 4px; }
+      .x-vitem .x-vrow { flex: 1; min-width: 0; }
+      .x-rev-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .x-rev h3 { font: var(--type-heading); }
+      .x-rev + .x-rev { margin-top: 16px; }
+      .x-wrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-wrow:last-child { border-bottom: 0; padding-bottom: 0; }
+      .x-wrow .x-play { width: 36px; height: 36px; min-width: var(--tap); min-height: var(--tap); }
+      .x-wrow__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .x-wrow__es { font: var(--type-heading); overflow-wrap: anywhere; }
+      .x-wrow__zh { font: var(--type-small); color: var(--text-secondary); }
+      .x-line__foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+      .x-empty { font: var(--type-small); color: var(--text-secondary); padding-top: 8px; }
+      .x-save { margin-top: 20px; display: grid; gap: 8px; justify-items: start; }
+      .x-save code { font: var(--type-small); overflow-wrap: anywhere; color: var(--text-secondary); }
+
+      .x-mic { min-height: var(--tap); }
+      .x-mic[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-mic--ic { flex: none; padding: 0; width: var(--tap); }
+      .x-sr { display: none; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: var(--fill-primary-on); font: var(--type-small); }
+      .x-sr.is-on { display: grid; gap: 8px; }
+      .x-ex .x-sr, .x-vocab .x-sr { background: var(--fill-tertiary); border-color: transparent; }
+      .x-sr p { margin: 0; }
+      .x-sr__status { color: var(--text-secondary); }
+      .x-sr__heard { overflow-wrap: anywhere; }
+      .x-sr__score { font: var(--type-label); font-weight: var(--weight-medium); }
+      .x-sr__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-sr__diag { font: var(--type-caption); color: var(--text-secondary); overflow-wrap: anywhere; }
+      .x-vcell { min-width: 0; }
+      .x-w.x-sr-ok { background: color-mix(in srgb, var(--fill-system-green) 26%, transparent); box-shadow: none; }
+      .x-w.x-sr-mid { background: color-mix(in srgb, var(--fill-system-orange) 30%, transparent); box-shadow: inset 0 -2px 0 var(--fill-system-orange); }
+      .x-w.x-sr-bad { background: color-mix(in srgb, var(--fill-system-red) 22%, transparent); box-shadow: inset 0 -2px 0 var(--fill-system-red); }
+      .x-w.x-sr-ok.x-on, .x-w.x-sr-mid.x-on, .x-w.x-sr-bad.x-on { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-w.x-sel:not(.x-on) { background: var(--fill-tertiary); box-shadow: 0 0 0 2px var(--text-primary); }
+      /* 🎤 跟读: live KTV-style state */
+      .x-es.x-sr-on { outline: 2px solid var(--fill-system-red); outline-offset: 6px; border-radius: 6px; }
+      .x-sr.x-sr--live { border: 2px solid var(--fill-system-red); }
+      .x-sr__live { display: flex; align-items: center; gap: 8px; font: var(--type-label); font-weight: var(--weight-medium); color: var(--text-primary); }
+      .x-sr__mic {
+        flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--fill-system-red); font-size: 14px; animation: x-micpulse 1.2s var(--ease-out) infinite;
+      }
+      @keyframes x-micpulse {
+        0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--fill-system-red) 55%, transparent); }
+        100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--fill-system-red) 0%, transparent); }
+      }
+      @media (prefers-reduced-motion: reduce) { .x-sr__mic { animation: none; } }
+      .x-w.x-sr-heard { background: color-mix(in srgb, var(--fill-system-green) 14%, transparent); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--fill-system-green) 50%, transparent); }
+      .x-sr-on .x-w.x-sr-ok { box-shadow: inset 0 -3px 0 var(--fill-system-green); }
+      .x-w.x-sr-skip { background: color-mix(in srgb, var(--fill-system-orange) 30%, transparent); box-shadow: inset 0 -3px 0 var(--fill-system-orange); }
+      .x-w.x-sr-next {
+        font-weight: var(--weight-bold); background: #ffd60a; color: #111;
+        box-shadow: inset 0 -3px 0 #111; transform: scale(1.08);
+        transition: background-color var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out);
+      }
+      .x-pop {
+        position: absolute; z-index: 60; top: 0; left: 0; max-width: 85vw; width: max-content;
+        display: flex; align-items: flex-start; gap: 4px; padding: 8px 4px 8px 12px;
+        border: 1px solid var(--stroke-secondary); border-radius: var(--r-s);
+        background: var(--fill-primary-on); color: var(--text-primary); box-shadow: var(--hark-shadow);
+      }
+      .x-pop[hidden] { display: none; }
+      .x-pop__txt { min-width: 0; padding-top: 2px; }
+      .x-pop__head { font: var(--type-label); }
+      .x-pop__head b { font-weight: var(--weight-bold); margin-right: 6px; }
+      .x-pop__info { margin-top: 2px; font: var(--type-caption); color: var(--text-secondary); }
+      .x-pop__say {
+        flex: none; width: 32px; height: 32px; margin: -4px 0; border: 0; border-radius: 50%;
+        background: transparent; cursor: pointer; font-size: 15px; line-height: 1;
+      }
+      .x-pop__say:hover { background: var(--fill-tertiary); }
+      .x-sr { margin-top: 6px; padding: 10px 12px; }
+      @media (max-width: 599px) {
+        .x-items { gap: 8px; }
+        .x-card { padding: 12px; }
+        .x-ex { padding: 10px; margin-top: 8px; }
+        .x-es { font-size: 21px; }
+        .x-ex .x-es, .x-line .x-es { font-size: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <main class="main">
+        <section class="hero">
+          <div class="hero__copy">
+            <p class="hero__eyebrow">听 · 看 · 跟读</p>
+            <h1>Jimmy的西语练习</h1>
+            <p class="hero__sub">在 Jarabacoa 用得上的地道口语</p>
+            <p class="hero__meta" id="meta"></p>
+          </div>
+        </section>
+
+        <div class="x-bar" id="bar" role="toolbar" aria-label="播放设置">
+          <div class="x-bar__row">
+            <button type="button" class="x-toggle x-speed" id="speedbtn" aria-haspopup="true" aria-expanded="false" aria-controls="rates" aria-label="语速 1×"><span id="speedval">1×</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button>
+            <button type="button" class="x-toggle" id="repeat" aria-pressed="false" aria-label="重复">🔁 重复</button>
+            <button type="button" class="x-toggle" id="shadow" aria-pressed="false" aria-label="跟读模式">🗣 跟读</button>
+            <span class="x-seg x-shadow-n" role="group" aria-label="每句跟读次数">
+              <button type="button" data-shadow-n="1" aria-pressed="true">1×</button>
+              <button type="button" data-shadow-n="2" aria-pressed="false">2×</button>
+              <button type="button" data-shadow-n="3" aria-pressed="false">3×</button>
+            </span>
+            <button type="button" class="x-toggle" id="markmode" aria-pressed="false" aria-label="标词模式">✎ 标词</button>
+            <a class="x-toggle" href="#review" aria-label="难词本">★ 难词 <span id="hardcount">0</span></a>
+            <span class="x-spacer"></span>
+            <button type="button" class="x-toggle x-stop" id="stopall">停止</button>
+          </div>
+          <div class="x-rates" id="rates" role="group" aria-label="选择语速">
+            <button type="button" data-rate="0.75" aria-pressed="false">0.75×</button>
+            <button type="button" data-rate="0.8" aria-pressed="false">0.8×</button>
+            <button type="button" data-rate="0.85" aria-pressed="false">0.85×</button>
+            <button type="button" data-rate="0.9" aria-pressed="false">0.9×</button>
+            <button type="button" data-rate="0.95" aria-pressed="false">0.95×</button>
+            <button type="button" data-rate="1" aria-pressed="true">1×</button>
+          </div>
+          <div class="x-turn" id="turn" role="status" aria-live="polite">
+            <span>轮到你说…</span>
+            <span class="x-turn__track"><span class="x-turn__fill" id="turnfill"></span></span>
+            <span class="x-turn__sec" id="turnsec"></span>
+          </div>
+        </div>
+
+        <p class="fineprint">点圆形按钮播放整句，单词会随声音高亮；点任意单词只听这个词。“重复”开启后每句播两遍，中间停 1 秒。“跟读模式”开启后，每句播完会留出句长 1.5 倍（至少 2 秒）的空白让你大声跟读，可选每句练 1–3 遍。点 ☆ 标记整句；长按单词或开“标词模式”后点单词，可标记难词。点“🎤 跟读”直接开始听你读（不先播录音），读到的词即时变绿，黄色标记是下一个词；读完、停顿 2.5 秒或满 15 秒自动停下并逐词打分：读错的词自动进难词本，低于 70% 的句子自动标星。</p>
+
+        <div id="lessons"></div>
+
+        <section class="section" id="review" data-nav="难词本">
+          <div class="head">
+            <h2>我的难词本</h2>
+            <p class="head__sub">标过的词和句子都在这里，反复听、反复跟读。</p>
+          </div>
+          <div class="x-rev-tools">
+            <button type="button" class="x-toggle" id="revall" aria-pressed="false">全部播放</button>
+            <button type="button" class="x-toggle" id="shuffle" aria-pressed="false">随机顺序</button>
+          </div>
+          <div class="x-card x-rev">
+            <h3>难词 <span class="pill" id="wcount">0</span></h3>
+            <div id="revwords"></div>
+          </div>
+          <div class="x-card x-rev">
+            <h3>难句 <span class="pill" id="scount">0</span></h3>
+            <div id="revsents"></div>
+          </div>
+          <div class="x-save">
+            <a class="btn" data-hark-action="save-starred">保存到 Hark（下次打开还在）</a>
+            <p class="fineprint">标记完点这里，Hark 会帮你永久保存。</p>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>跟着读，大声说。¡Dale!</p>
+        <nav aria-label="回到各课" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+
+    <script src="lesson_data.js"></script>
+    <script>
+      (function () {
+        var LESSONS = window.LESSONS || [], TIMINGS = window.TIMINGS || {}, AUDIO = window.AUDIO || {};
+        var ICON = '<svg class="x-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>' +
+          '<svg class="x-i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+        var sentences = {}; // id -> [{spans, map, btn}]
+        var count = 0, vcount = 0;
+
+        function el(tag, cls, text) {
+          var e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (text != null) e.textContent = text;
+          return e;
+        }
+        function norm(s) {
+          return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9ñ]/g, "");
+        }
+
+        function glossList(pairs) {
+          var ul = el("ul", "x-gloss");
+          (pairs || []).forEach(function (p) {
+            var li = el("li");
+            var chip = el("button", "x-chip");
+            chip.type = "button";
+            chip.lang = "es";
+            var inner = el("span", "x-chip__in");
+            inner.appendChild(el("b", null, p[0]));
+            var zh = el("span", "x-chip__zh", p[1]);
+            zh.lang = "zh-CN";
+            inner.appendChild(zh);
+            chip.appendChild(inner);
+            chip.setAttribute("aria-label", "播放：" + p[0] + "，" + p[1]);
+            chip.addEventListener("click", function (ev) { ev.stopPropagation(); playChip(chip, p[0]); });
+            li.appendChild(chip);
+            ul.appendChild(li);
+          });
+          return ul;
+        }
+
+        function wordSpans(es, timing) {
+          var tokens = timing.text.split(/\s+/).filter(Boolean);
+          var spans = tokens.map(function (tok, i) {
+            var s = el("span", "x-w", tok);
+            s._k = wordKey(tok);
+            if (s._k && hardW[s._k]) s.classList.add("x-hard");
+            allSpans.push(s);
+            es.appendChild(s);
+            if (i < tokens.length - 1) es.appendChild(document.createTextNode(" "));
+            return s;
+          });
+          var map = [], cur = 0;
+          timing.words.forEach(function (w) {
+            var target = norm(w.w), found = -1;
+            for (var j = cur; j < Math.min(spans.length, cur + 4); j++) {
+              if (norm(spans[j].textContent) === target) { found = j; break; }
+            }
+            if (found < 0) found = Math.min(cur, spans.length - 1);
+            map.push(found);
+            cur = found + 1;
+          });
+          return { spans: spans, map: map };
+        }
+
+        var WORD_AUDIO = window.WORD_AUDIO || {};
+        function wordKey(s) {
+          return String(s).toLowerCase().replace(/ñ/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/\u0001/g, "ñ").replace(/[^a-zñ]/g, "");
+        }
+        function wordUri(text) {
+          var k = wordKey(text);
+          if (!k) return null;
+          return WORD_AUDIO[k] || WORD_AUDIO[k.replace(/ñ/g, "n")] || null;
+        }
+        // ---------- hard words / sentences ----------
+        var allSpans = [], starBtns = {}, hardW = {}, hardS = {}, hardWOrder = [], hardSOrder = [], hardNote = {};
+        var STARRED = window.STARRED || {}, LSKEY = "dr-hardbook-v1", baseSig = JSON.stringify(STARRED);
+        var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>';
+        (function initStarred() {
+          var src = { words: STARRED.words || [], sentences: STARRED.sentences || [] };
+          try {
+            var saved = JSON.parse(window.localStorage.getItem(LSKEY) || "null");
+            if (saved && saved.base === baseSig) src = saved;
+          } catch (e) {}
+          (src.words || []).forEach(function (k) { if (k && !hardW[k]) { hardW[k] = 1; hardWOrder.push(k); } });
+          (src.sentences || []).forEach(function (id) { if (id && !hardS[id]) { hardS[id] = 1; hardSOrder.push(id); } });
+          var n = src.notes || STARRED.notes || {};
+          Object.keys(n).forEach(function (k) { if (hardW[k]) hardNote[k] = n[k]; });
+        })();
+        function persist() {
+          try {
+            window.localStorage.setItem(LSKEY, JSON.stringify({ base: baseSig, words: hardWOrder, sentences: hardSOrder, notes: hardNote }));
+          } catch (e) {}
+        }
+        function hardChanged() {
+          persist();
+          allSpans = allSpans.filter(function (s) { return s.isConnected; });
+          allSpans.forEach(function (s) { s.classList.toggle("x-hard", !!(s._k && hardW[s._k])); });
+          Object.keys(starBtns).forEach(function (id) {
+            starBtns[id].forEach(function (b) { b.setAttribute("aria-pressed", String(!!hardS[id])); });
+          });
+          if (window.renderReview) window.renderReview();
+        }
+        function toggleWord(text) {
+          var k = wordKey(text);
+          if (!k) return;
+          if (hardW[k]) { delete hardW[k]; delete hardNote[k]; hardWOrder = hardWOrder.filter(function (x) { return x !== k; }); }
+          else { hardW[k] = 1; hardWOrder.push(k); }
+          hardChanged();
+        }
+        function toggleSentence(id) {
+          if (hardS[id]) { delete hardS[id]; hardSOrder = hardSOrder.filter(function (x) { return x !== id; }); }
+          else { hardS[id] = 1; hardSOrder.push(id); }
+          hardChanged();
+        }
+        function starButton(id, text) {
+          var b = el("button", "x-star");
+          b.type = "button";
+          b.innerHTML = STAR_SVG;
+          b.setAttribute("aria-label", "标记难句：" + (text || ""));
+          b.setAttribute("aria-pressed", String(!!hardS[id]));
+          b.addEventListener("click", function (ev) { ev.stopPropagation(); toggleSentence(id); });
+          (starBtns[id] = starBtns[id] || []).push(b);
+          return b;
+        }
+        var markMode = false;
+
+        function attachWordTaps(entry) {
+          entry.spans.forEach(function (s, si) {
+            var lp = null, suppress = false;
+            s.addEventListener("pointerdown", function () {
+              suppress = false;
+              clearTimeout(lp);
+              lp = setTimeout(function () {
+                lp = null;
+                suppress = true;
+                toggleWord(s.textContent);
+                try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+              }, 550);
+            });
+            ["pointerup", "pointerleave", "pointercancel"].forEach(function (t) {
+              s.addEventListener(t, function () { clearTimeout(lp); lp = null; });
+            });
+            s.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+            s.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              ev.preventDefault();
+              if (suppress) { suppress = false; return; }
+              if (markMode) { toggleWord(s.textContent); return; }
+              tapWord(entry, si);
+              showPop(entry, si);
+            });
+          });
+        }
+
+        // ---------- word popover ----------
+        var pop = el("div", "x-pop"), popSpan = null;
+        pop.hidden = true;
+        pop.setAttribute("role", "dialog");
+        var popTxt = el("div", "x-pop__txt"), popHead = el("p", "x-pop__head"), popInfo = el("p", "x-pop__info");
+        popInfo.lang = "zh-CN";
+        popTxt.appendChild(popHead);
+        popTxt.appendChild(popInfo);
+        var popSay = el("button", "x-pop__say", "🔊");
+        popSay.type = "button";
+        pop.appendChild(popTxt);
+        pop.appendChild(popSay);
+        document.body.appendChild(pop);
+        pop.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        function hidePop() {
+          pop.hidden = true;
+          if (popSpan) popSpan.classList.remove("x-sel");
+          popSpan = null;
+          popSay.onclick = null;
+        }
+        function placePop() {
+          if (!popSpan) return;
+          var r = popSpan.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+          var pw = pop.offsetWidth, ph = pop.offsetHeight;
+          var left = Math.min(Math.max(8, r.left), Math.max(8, vw - pw - 8));
+          var top = r.bottom + 6;
+          if (top + ph > vh - 8 && r.top - ph - 6 > 8) top = r.top - ph - 6;
+          pop.style.left = (left + window.scrollX) + "px";
+          pop.style.top = (top + window.scrollY) + "px";
+        }
+        function showPop(entry, si) {
+          var span = entry.spans[si];
+          var d = entry.wd && entry.wd[si];
+          if (popSpan === span && !pop.hidden) return;
+          hidePop();
+          if (!d) return;
+          popSpan = span;
+          span.classList.add("x-sel");
+          popHead.textContent = "";
+          var b = el("b", null, d.w || span.textContent);
+          b.lang = "es";
+          popHead.appendChild(b);
+          var zh = el("span", null, d.zh || "");
+          zh.lang = "zh-CN";
+          popHead.appendChild(zh);
+          popInfo.textContent = d.info || "";
+          popInfo.hidden = !d.info;
+          popSay.setAttribute("aria-label", "重播：" + (d.w || span.textContent));
+          popSay.onclick = function () { tapWord(entry, si); };
+          pop.hidden = false;
+          placePop();
+        }
+        document.addEventListener("click", function (ev) {
+          if (pop.hidden || pop.contains(ev.target) || (popSpan && popSpan.contains(ev.target))) return;
+          hidePop();
+        }, true);
+        window.addEventListener("resize", function () { if (!pop.hidden) placePop(); });
+
+        function vocabRow(v) {
+          var t = TIMINGS[v.id] || {};
+          var timing = { text: t.text || v.text || "", words: t.words || [] };
+          var btn = el("button", "x-vrow");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "播放：" + timing.text + "，" + (v.zh || ""));
+          var ic = el("span", "x-vrow__ic");
+          ic.innerHTML = ICON;
+          btn.appendChild(ic);
+          var txt = el("span", "x-vrow__txt");
+          var es = el("span", "x-vrow__es");
+          es.lang = "es";
+          var ws = wordSpans(es, timing);
+          txt.appendChild(es);
+          if (v.zh) txt.appendChild(el("span", "x-vrow__zh", v.zh));
+          btn.appendChild(txt);
+          var entry = { id: v.id, spans: ws.spans, map: ws.map, words: timing.words, btn: btn, es: es };
+          attachWordTaps(entry);
+          if (!AUDIO[v.id]) btn.disabled = true;
+          btn.addEventListener("click", function () {
+            if (btn.classList.contains("is-playing")) stopAll();
+            else runQueue([entry]);
+          });
+          (sentences[v.id] = sentences[v.id] || []).push(entry);
+          vcount++;
+          var wrap = el("div", "x-vitem");
+          wrap.appendChild(btn);
+          wrap.appendChild(starButton(v.id, timing.text));
+          var cell = el("div", "x-vcell");
+          var mu = micUnit(entry, v.id, true);
+          wrap.appendChild(mu.btn);
+          cell.appendChild(wrap);
+          cell.appendChild(mu.panel);
+          return { row: cell, entry: entry };
+        }
+
+        function playChip(chip, text) {
+          var uris = String(text).split(/\s+/).map(wordUri).filter(Boolean);
+          var was = wordSpan === chip;
+          stopAll();
+          if (was || !uris.length) return;
+          var my = token, i = 0;
+          wordSpan = chip;
+          chip.classList.add("x-on");
+          bar.classList.add("x-playing");
+          function next() {
+            if (my !== token) return;
+            if (i >= uris.length) {
+              chip.classList.remove("x-on");
+              wordSpan = null;
+              wait(300, my).then(function (still) { if (still) stopAll(); });
+              return;
+            }
+            wordPlayer.src = uris[i++];
+            applyRate(wordPlayer);
+            var pr = wordPlayer.play();
+            if (pr && pr.catch) pr.catch(function () { if (my === token) stopAll(); });
+          }
+          wordPlayer.onended = next;
+          next();
+        }
+
+        function useNote(text, gram) {
+          var frag = el("div", gram ? "x-usebox x-gbox" : "x-usebox");
+          var u = el("p", gram ? "x-gram" : "x-use");
+          u.appendChild(el("b", null, gram ? "语法" : "用法"));
+          u.appendChild(document.createTextNode(text));
+          var more = el("button", "x-more", "展开");
+          more.type = "button";
+          more.setAttribute("aria-expanded", "false");
+          more.addEventListener("click", function () {
+            var open = u.classList.toggle("is-open");
+            more.textContent = open ? "收起" : "展开";
+            more.setAttribute("aria-expanded", String(open));
+          });
+          frag.appendChild(u);
+          frag.appendChild(more);
+          return frag;
+        }
+        function checkUse() {
+          document.querySelectorAll(".x-usebox").forEach(function (b) {
+            var u = b.firstChild, more = b.lastChild;
+            if (u.classList.contains("is-open")) return;
+            more.classList.toggle("is-needed", u.scrollHeight > u.clientHeight + 1);
+          });
+        }
+
+        function sentence(id, lead, fallback, review, zhText, gramText, wd) {
+          var row = el("div", "x-sent");
+          var t = TIMINGS[id] || {};
+          var timing = { text: t.text || fallback || "", words: t.words || [] };
+          var es = el("p", "x-es");
+          es.lang = "es";
+          var ws = wordSpans(es, timing), spans = ws.spans, map = ws.map;
+          var entry = { id: id, spans: spans, map: map, words: timing.words, es: es, wd: wd || null };
+          attachWordTaps(entry);
+          row.appendChild(es);
+          if (zhText) row.appendChild(el("p", "x-zh", zhText));
+          if (gramText) row.appendChild(useNote(gramText, true));
+          var tools = el("div", "x-tools");
+          if (lead) tools.appendChild(lead);
+          var btn = el("button", "x-play");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "播放：" + timing.text);
+          btn.innerHTML = ICON;
+          if (!AUDIO[id]) btn.disabled = true;
+          btn.addEventListener("click", function () {
+            if (btn.classList.contains("is-playing")) stopAll();
+            else runQueue([entry]);
+          });
+          tools.appendChild(btn);
+          if (!review) tools.appendChild(starButton(id, timing.text));
+          entry.btn = btn;
+          if (!review) {
+            (sentences[id] = sentences[id] || []).push(entry);
+            count++;
+          }
+          var box = el("div");
+          box.appendChild(row);
+          var mu = micUnit(entry, (review ? "rev:" : "") + id, false);
+          tools.appendChild(mu.btn);
+          box.appendChild(tools);
+          box.appendChild(mu.panel);
+          return { row: box, entry: entry };
+        }
+
+        function hasWd(o) { return !!(o && o.wd && o.wd.length); }
+
+        // ---------- render ----------
+        var root = document.getElementById("lessons");
+        var newest = LESSONS.length - 1;
+        LESSONS.map(function (L, li) { return [L, li]; }).reverse().forEach(function (pair) {
+          var L = pair[0], li = pair[1];
+          var sec = el("section", "section");
+          sec.id = "lesson-" + (li + 1);
+          sec.setAttribute("data-nav", String(L.lesson).split("·")[0].trim());
+          var head = el("div", "head");
+          if (L.date || li === newest) {
+            var eb = el("p", "head__eyebrow", L.date ? L.date + " " : "");
+            if (li === newest) eb.appendChild(el("span", "chip chip--solid", "最新"));
+            head.appendChild(eb);
+          }
+          head.appendChild(el("h2", null, L.lesson));
+          sec.appendChild(head);
+
+          var list = el("div", "x-items");
+          (L.items || []).forEach(function (it) {
+            var card = el("article", "x-card");
+            card.appendChild(sentence(it.id, null, it.text, false, it.zh, it.grammar, it.wd).row);
+            if (it.use) card.appendChild(useNote(it.use));
+            if (!hasWd(it) && it.gloss && it.gloss.length) card.appendChild(glossList(it.gloss));
+            if (it.ex && it.ex.id) {
+              var ex = el("div", "x-ex");
+              ex.appendChild(el("p", "x-tag", "例句"));
+              ex.appendChild(sentence(it.ex.id, null, it.ex.text, false, it.ex.zh, it.ex.grammar, it.ex.wd).row);
+              if (!hasWd(it.ex) && it.ex.gloss && it.ex.gloss.length) ex.appendChild(glossList(it.ex.gloss));
+              card.appendChild(ex);
+            }
+            list.appendChild(card);
+          });
+          sec.appendChild(list);
+
+          if (L.vocab && L.vocab.length) {
+            var voc = el("div", "x-card x-vocab");
+            var vh = el("div", "x-dialog__head");
+            vh.appendChild(el("h3", null, "词汇表"));
+            var vall = el("button", "x-toggle", "全部播放");
+            vall.type = "button";
+            vh.appendChild(vall);
+            voc.appendChild(vh);
+            var grid = el("div", "x-vgrid");
+            var ventries = [];
+            L.vocab.forEach(function (v) {
+              var r = vocabRow(v);
+              ventries.push(r.entry);
+              grid.appendChild(r.row);
+            });
+            voc.appendChild(grid);
+            vall.addEventListener("click", function () {
+              runQueue(ventries.filter(function (e) { return AUDIO[e.id]; }), vall);
+            });
+            sec.appendChild(voc);
+          }
+
+          if (L.dialog && L.dialog.length) {
+            var dlg = el("div", "x-card x-dialog");
+            var dh = el("div", "x-dialog__head");
+            dh.appendChild(el("h3", null, "小对话"));
+            var all = el("button", "x-toggle", "播放整段对话");
+            all.type = "button";
+            dh.appendChild(all);
+            dlg.appendChild(dh);
+            var entries = [];
+            L.dialog.forEach(function (d) {
+              var line = el("div", "x-line");
+              var s = sentence(d.id, el("span", "x-who", d.who || ""), d.text, false, d.zh, d.grammar, d.wd);
+              entries.push(s.entry);
+              line.appendChild(s.row);
+              if (!hasWd(d) && d.gloss && d.gloss.length) line.appendChild(glossList(d.gloss));
+              dlg.appendChild(line);
+            });
+            all.addEventListener("click", function () {
+              runQueue(entries.filter(function (e) { return AUDIO[e.id]; }), all);
+            });
+            sec.appendChild(dlg);
+          }
+          root.appendChild(sec);
+        });
+        requestAnimationFrame(checkUse);
+        window.addEventListener("load", checkUse);
+        window.addEventListener("resize", checkUse);
+        document.getElementById("meta").textContent = LESSONS.length + " 课 · " + count + " 句" + (vcount ? " · " + vcount + " 个词" : "") + "，都配了逐词同步的录音";
+
+        // lookups for the review list: sentence text/zh, word gloss
+        var SENT = {}, GLOSS = {}, PHRASE = [];
+        function addGloss(pairs) {
+          (pairs || []).forEach(function (p) {
+            if (!p || !p[0] || !p[1]) return;
+            var toks = String(p[0]).split(/\s+/).filter(Boolean);
+            if (toks.length === 1) { var k = wordKey(toks[0]); if (k && !GLOSS[k]) GLOSS[k] = p[1]; }
+            else PHRASE.push([toks, p[0], p[1]]);
+          });
+        }
+        LESSONS.forEach(function (L) {
+          (L.items || []).forEach(function (it) {
+            SENT[it.id] = { text: it.text, zh: it.zh, grammar: it.grammar, wd: it.wd };
+            addGloss(it.gloss);
+            if (it.ex && it.ex.id) { SENT[it.ex.id] = { text: it.ex.text, zh: it.ex.zh, grammar: it.ex.grammar, wd: it.ex.wd }; addGloss(it.ex.gloss); }
+          });
+          (L.dialog || []).forEach(function (d) { SENT[d.id] = { text: d.text, zh: d.zh, who: d.who, grammar: d.grammar, wd: d.wd }; addGloss(d.gloss); });
+          (L.vocab || []).forEach(function (v) { SENT[v.id] = { text: v.text, zh: v.zh }; PHRASE.push([String(v.text || "").split(/\s+/), v.text, v.zh]); });
+        });
+        PHRASE.forEach(function (ph) {
+          if (ph[0].length === 1) { var k1 = wordKey(ph[0][0]); if (k1 && !GLOSS[k1]) GLOSS[k1] = ph[2]; return; }
+          ph[0].forEach(function (tok) {
+            var k = wordKey(tok);
+            if (k && !GLOSS[k]) GLOSS[k] = "（" + ph[1] + "：" + ph[2] + "）";
+          });
+        });
+
+        // ---------- audio ----------
+        var player = new Audio();
+        player.preload = "auto";
+        var rate = 1, repeat = false, token = 0, raf = 0, active = null, queueBtn = null;
+        var bar = document.getElementById("bar");
+        function applyRate(a) {
+          a.preservesPitch = true;
+          a.mozPreservesPitch = true;
+          a.webkitPreservesPitch = true;
+          a.defaultPlaybackRate = rate;
+          a.playbackRate = rate;
+        }
+        applyRate(player);
+
+        function clearMarks(entry) {
+          if (!entry) return;
+          entry.spans.forEach(function (s) { s.classList.remove("x-on", "x-done"); });
+        }
+        function setActive(entry) {
+          if (active && active !== entry) { clearMarks(active); active.btn.classList.remove("is-playing"); }
+          active = entry;
+          if (entry) entry.btn.classList.add("is-playing");
+        }
+        var wordPlayer = new Audio();
+        wordPlayer.preload = "auto";
+        applyRate(wordPlayer);
+        var wordSpan = null;
+        function stopWord() {
+          wordPlayer.onended = null;
+          wordPlayer.pause();
+          if (wordSpan) { wordSpan.classList.remove("x-on", "x-done"); wordSpan = null; }
+        }
+        function stopAll() {
+          token++;
+          cancelAnimationFrame(raf);
+          player.pause();
+          stopWord();
+          if (active) { clearMarks(active); active.btn.classList.remove("is-playing"); }
+          active = null;
+          if (queueBtn) { queueBtn.setAttribute("aria-pressed", "false"); queueBtn = null; }
+          bar.classList.remove("x-playing");
+          hideTurn();
+          srCancel();
+        }
+        // ---------- shadowing gap ----------
+        var shadow = false, shadowN = 1, turnEntry = null;
+        var turnEl = document.getElementById("turn"), turnFill = document.getElementById("turnfill"), turnSec = document.getElementById("turnsec");
+        function hideTurn() {
+          turnEl.classList.remove("is-on");
+          if (turnEntry && turnEntry.es) turnEntry.es.classList.remove("x-turn-now");
+          turnEntry = null;
+        }
+        function gapFor(entry) {
+          var d = player.duration;
+          if (!isFinite(d) || !d) {
+            var w = entry.words && entry.words[entry.words.length - 1];
+            d = w ? w.t + w.d : 1;
+          }
+          return Math.max(2000, (d / rate) * 1.5 * 1000);
+        }
+        function turnGap(entry, ms, my) {
+          return new Promise(function (resolve) {
+            if (my !== token) return resolve(false);
+            turnEntry = entry;
+            if (entry.es) entry.es.classList.add("x-turn-now");
+            turnEl.classList.add("is-on");
+            var t0 = performance.now();
+            function step(now) {
+              if (my !== token) return resolve(false);
+              var left = Math.max(0, ms - (now - t0));
+              turnFill.style.transform = "scaleX(" + (left / ms) + ")";
+              turnSec.textContent = (left / 1000).toFixed(1) + " 秒";
+              if (left <= 0) { hideTurn(); return resolve(true); }
+              raf = requestAnimationFrame(step);
+            }
+            raf = requestAnimationFrame(step);
+          });
+        }
+        function paint(entry, ct, range) {
+          if (entry.isWord) {
+            entry.spans[0].classList.toggle("x-on", ct !== Infinity);
+            entry.spans[0].classList.toggle("x-done", ct === Infinity);
+            return;
+          }
+          var on = {}, done = {};
+          entry.words.forEach(function (w, i) {
+            if (range && (i < range[0] || i > range[1])) return;
+            var si = entry.map[i];
+            if (ct >= w.t && ct <= w.t + w.d) on[si] = 1;
+            else if (ct > w.t + w.d) done[si] = 1;
+          });
+          entry.spans.forEach(function (s, i) {
+            s.classList.toggle("x-on", !!on[i]);
+            s.classList.toggle("x-done", !on[i] && !!done[i]);
+          });
+        }
+        function load(entry) {
+          if (player.dataset.id !== entry.id) {
+            player.src = entry.src || AUDIO[entry.id];
+            player.dataset.id = entry.id;
+          }
+        }
+        // play one pass of a sentence (or a slice); resolves when finished
+        function playOnce(entry, my, from, to, range) {
+          return new Promise(function (resolve) {
+            if (my !== token) return resolve(false);
+            load(entry);
+            setActive(entry);
+            clearMarks(entry);
+            var finished = false;
+            function finish(ok) {
+              if (finished) return;
+              finished = true;
+              cancelAnimationFrame(raf);
+              player.removeEventListener("ended", onEnd);
+              resolve(ok && my === token);
+            }
+            function onEnd() { if (my === token) paint(entry, Infinity, range); finish(true); }
+            function tick() {
+              if (my !== token) return finish(false);
+              var ct = player.currentTime;
+              paint(entry, ct, range);
+              if (to != null && ct >= to) { player.pause(); return finish(true); }
+              raf = requestAnimationFrame(tick);
+            }
+            player.addEventListener("ended", onEnd);
+            function start() {
+              try { player.currentTime = from || 0; } catch (e) {}
+              applyRate(player);
+              var p = player.play();
+              if (p && p.catch) p.catch(function () { finish(false); });
+              raf = requestAnimationFrame(tick);
+            }
+            if (player.readyState >= 1) start();
+            else player.addEventListener("loadedmetadata", start, { once: true });
+          });
+        }
+        function wait(ms, my) {
+          return new Promise(function (r) { setTimeout(function () { r(my === token); }, ms); });
+        }
+        function runQueue(entries, btn) {
+          stopAll();
+          var my = token;
+          if (!entries.length) return;
+          if (btn) { queueBtn = btn; btn.setAttribute("aria-pressed", "true"); }
+          bar.classList.add("x-playing");
+          var i = 0;
+          (async function () {
+            for (i = 0; i < entries.length; i++) {
+              if (shadow) {
+                for (var r = 0; r < shadowN; r++) {
+                  if (!(await playOnce(entries[i], my))) return;
+                  if (!(await turnGap(entries[i], gapFor(entries[i]), my))) return;
+                }
+                if (i < entries.length - 1 && !(await wait(400, my))) return;
+                continue;
+              }
+              var times = repeat ? 2 : 1;
+              for (var k = 0; k < times; k++) {
+                if (!(await playOnce(entries[i], my))) return;
+                if (k < times - 1 && !(await wait(1000, my))) return;
+              }
+              if (i < entries.length - 1 && !(await wait(repeat ? 1000 : 500, my))) return;
+            }
+            if (my === token) {
+              await wait(600, my);
+              if (my === token) stopAll();
+            }
+          })();
+        }
+        function tapWord(entry, si) {
+          var span = entry.spans[si];
+          var uri = wordUri(span.textContent);
+          if (!uri) {
+            var wi = entry.map.indexOf(si);
+            if (wi >= 0) playWord(entry, wi);
+            else stopAll();
+            return;
+          }
+          stopAll();
+          var my = token;
+          wordSpan = span;
+          span.classList.add("x-on");
+          bar.classList.add("x-playing");
+          wordPlayer.src = uri;
+          applyRate(wordPlayer);
+          function done() {
+            if (my !== token) return;
+            span.classList.remove("x-on");
+            wordSpan = null;
+            wait(300, my).then(function (still) { if (still) stopAll(); });
+          }
+          wordPlayer.onended = done;
+          var p = wordPlayer.play();
+          if (p && p.catch) p.catch(function () { if (my === token) stopAll(); });
+        }
+        function playWord(entry, wi) {
+          if (!AUDIO[entry.id]) return;
+          stopAll();
+          var my = token, w = entry.words[wi];
+          bar.classList.add("x-playing");
+          playOnce(entry, my, Math.max(0, w.t), w.t + w.d + 0.05, [wi, wi]).then(function (ok) {
+            if (ok) wait(400, my).then(function (still) { if (still) stopAll(); });
+          });
+        }
+
+        // ---------- 跟读：play once, listen, grade ----------
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        var rec = null, recLang = "es-DO", srCur = null, silT = 0, maxT = 0, lastFb = null;
+        var MIC_ERR = {
+          "not-allowed": "麦克风权限被拒绝（not-allowed）",
+          "service-not-allowed": "浏览器或页面不允许语音识别服务（service-not-allowed）",
+          "audio-capture": "找不到可用的麦克风（audio-capture）",
+          "network": "语音识别需要联网，当前连不上（network）"
+        };
+        var ERR_ZH = {
+          "not-allowed": "浏览器或网页外框不允许用麦克风",
+          "service-not-allowed": "浏览器或网页外框不允许用麦克风",
+          "audio-capture": "找不到麦克风",
+          "network": "语音识别要联网，网络有问题",
+          "no-speech": "麦克风开了但没听到说话",
+          "language-not-supported": "不支持这个语言"
+        };
+        var inFrame = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+        function diagText(S) {
+          var evs = [], errs = [];
+          ((S && S.ev) || []).forEach(function (n) {
+            var last = evs[evs.length - 1];
+            if (n === "result" && last && last.n === "result") last.c++;
+            else evs.push({ n: n, c: 1 });
+            if (n.indexOf("error:") === 0) { var code = n.slice(6); if (errs.indexOf(code) < 0) errs.push(code); }
+          });
+          var t = "诊断：API=" + (SR ? "有" : "无") + " · 框架=" + (inFrame ? "iframe" : "顶层") +
+            " · 语言=" + ((S && S.langs && S.langs.length) ? S.langs.join("→") : "无") +
+            " · 事件=" + (evs.length ? evs.map(function (x) { return x.n === "result" ? "result×" + x.c : x.n; }).join(",") : "无");
+          var zh = errs.map(function (c) { return c + "：" + (ERR_ZH[c] || "其他错误"); });
+          if (zh.length) t += " · 说明：" + zh.join("；");
+          return t;
+        }
+        function diagEl(text) { return text ? el("p", "x-sr__diag", text) : null; }
+        var SHORT = { ta: "esta", tas: "estas", toy: "estoy", tamo: "estamos", tan: "estan", taba: "estaba",
+          pa: "para", pal: "para", na: "nada", to: "todo", toa: "toda", tos: "todos", toas: "todas",
+          e: "es", ere: "eres", ma: "mas", q: "que", k: "que", ke: "que", pue: "pues", entonce: "entonces",
+          "0": "cero", "1": "uno", "2": "dos", "3": "tres", "4": "cuatro", "5": "cinco", "6": "seis",
+          "7": "siete", "8": "ocho", "9": "nueve", "10": "diez", "11": "once", "12": "doce" };
+        function srNorm(s) {
+          return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+        }
+        function canon(w) {
+          w = SHORT[w] || w;
+          w = w.replace(/ado$/, "ao").replace(/ido$/, "io");
+          if (w.length > 2) w = w.replace(/s$/, "");
+          return w;
+        }
+        function lev(a, b) {
+          var m = a.length, n = b.length, prev = [], cur, i, j;
+          for (j = 0; j <= n; j++) prev[j] = j;
+          for (i = 1; i <= m; i++) {
+            cur = [i];
+            for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            prev = cur;
+          }
+          return prev[n];
+        }
+        function ratio(a, b) { return a === b ? 1 : 1 - lev(a, b) / Math.max(a.length, b.length, 1); }
+        function sim(a, b) { return Math.max(ratio(a, b), ratio(canon(a), canon(b))); }
+        function grade(targets, heardText) {
+          var h = String(heardText).split(/\s+/).map(srNorm).filter(Boolean);
+          var n = targets.length, m = h.length, dp = [], i, j;
+          for (i = 0; i <= n; i++) { dp[i] = []; for (j = 0; j <= m; j++) dp[i][j] = 0; }
+          for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) {
+            var s = sim(targets[i - 1], h[j - 1]);
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1] + (s >= 0.5 ? s : 0));
+          }
+          var best = targets.map(function () { return 0; });
+          i = n; j = m;
+          while (i > 0 && j > 0) {
+            var s2 = sim(targets[i - 1], h[j - 1]);
+            if (s2 >= 0.5 && Math.abs(dp[i][j] - (dp[i - 1][j - 1] + s2)) < 1e-9) { best[i - 1] = s2; i--; j--; }
+            else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+            else j--;
+          }
+          var right = best.filter(function (s3) { return s3 >= 0.75; }).length;
+          return { sims: best, right: right, total: n, score: n ? right / n : 0 };
+        }
+
+        function micUnit(entry, key, compact) {
+          var btn = el("button", "x-toggle x-mic" + (compact ? " x-mic--ic" : ""), compact ? "🎤" : "🎤 跟读");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "跟读");
+          btn.setAttribute("aria-pressed", "false");
+          if (compact) btn.title = "跟读";
+          var panel = el("div", "x-sr");
+          panel.setAttribute("aria-live", "polite");
+          var u = { entry: entry, key: key, btn: btn, panel: panel };
+          btn._u = u;
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (srCur === u) { if (u.live && !u.live.done) srFinish(u.live); else stopAll(); return; }
+            startShadow(u);
+          });
+          if (lastFb && lastFb.key === key) setTimeout(function () { showResult(u, lastFb.res, true); }, 0);
+          return u;
+        }
+        function srButton(label, fn) {
+          var b = el("button", "x-toggle", label);
+          b.type = "button";
+          b.addEventListener("click", function (ev) { ev.stopPropagation(); fn(); });
+          return b;
+        }
+        function panelSet(u, nodes) {
+          u.panel.innerHTML = "";
+          nodes.forEach(function (n) { if (n) u.panel.appendChild(n); });
+          u.panel.classList.add("is-on");
+        }
+        function srStatus(u, text, withStop) {
+          var btns = null;
+          if (withStop) { btns = el("div", "x-sr__btns"); btns.appendChild(srButton("停", stopAll)); }
+          panelSet(u, [el("p", "x-sr__status", text), btns]);
+        }
+        function clearGrade(u) {
+          u.entry.spans.forEach(function (s) { s.classList.remove("x-sr-ok", "x-sr-mid", "x-sr-bad", "x-sr-heard", "x-sr-skip", "x-sr-next"); });
+        }
+        function srCancel() {
+          clearTimeout(silT); clearTimeout(maxT);
+          if (rec) { var r = rec; rec = null; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+          if (srCur) {
+            var u = srCur;
+            srCur = null;
+            if (u.live) u.live.done = true;
+            liveOff(u);
+            if (!u.done) clearGrade(u);
+            u.btn.setAttribute("aria-pressed", "false");
+            if (!u.done) panelSet(u, [el("p", "x-sr__status", "已停止。"), afterBtns(u)]);
+          }
+        }
+        function afterBtns(u) {
+          var b = el("div", "x-sr__btns");
+          b.appendChild(srButton("再读一次", function () { startShadow(u); }));
+          b.appendChild(srButton("下一句", function () { nextUnit(u); }));
+          return b;
+        }
+        function nextUnit(u) {
+          var list = Array.prototype.slice.call(document.querySelectorAll(".x-mic"));
+          var idx = list.indexOf(u.btn);
+          if (idx < 0) idx = list.findIndex(function (b) { return b._u && b._u.key === u.key; });
+          var nb = list[idx + 1];
+          if (!nb) { stopAll(); srStatus(u, "已经是最后一句了。", false); return; }
+          nb.scrollIntoView({ block: "center" });
+          startShadow(nb._u);
+        }
+        function micError(u, reason, diag) {
+          u.done = true;
+          srCur = null;
+          u.btn.setAttribute("aria-pressed", "false");
+          bar.classList.remove("x-playing");
+          var b = el("div", "x-sr__btns");
+          b.appendChild(srButton("再听一次", function () { startShadow(u); }));
+          b.appendChild(srButton("下一句", function () { nextUnit(u); }));
+          panelSet(u, [el("p", null, "这个页面暂时用不了麦克风：" + reason), diagEl(diag || diagText(null)), b]);
+        }
+        function startShadow(u) {
+          stopAll();
+          var my = token;
+          srCur = u;
+          u.done = false;
+          lastFb = null;
+          clearGrade(u);
+          u.btn.setAttribute("aria-pressed", "true");
+          bar.classList.add("x-playing");
+          if (!SR) return micError(u, "浏览器不支持语音识别（没有 SpeechRecognition / webkitSpeechRecognition）");
+          var e = u.entry, idx = [], targets = [];
+          e.spans.forEach(function (s, i) { var t = srNorm(s.textContent); if (t) { idx.push(i); targets.push(t); } });
+          var S = { u: u, my: my, idx: idx, targets: targets, done: false, ended: false, restarts: 0, t0: Date.now(),
+            prior: "", sFin: "", sInt: "", ev: [], langs: [], tried: {} };
+          u.live = S;
+          liveOn(S);
+          paintLive(S);
+          maxT = setTimeout(function () { srFinish(S); }, 15000);
+          srRun(S, recLang);
+        }
+        // ---- live recognition (continuous, interim, auto-restart) ----
+        function srWords(text) { return String(text || "").split(/\s+/).map(srNorm).filter(Boolean); }
+        function wMatch(t, h) {
+          if (!t || !h) return false;
+          if (t === h) return true;
+          var ct = canon(t), ch = canon(h);
+          if (ct === ch) return true;
+          if (Math.min(t.length, h.length) >= 4 && lev(t, h) <= 1) return true;
+          if (Math.min(ct.length, ch.length) >= 4 && lev(ct, ch) <= 1) return true;
+          return false;
+        }
+        // align heard words to sentence tokens in order; a missed word may be skipped
+        function align(targets, heard) {
+          var st = targets.map(function () { return null; }), ti = 0;
+          for (var h = 0; h < heard.length && ti < targets.length; h++) {
+            for (var k = 0; k <= 3 && ti + k < targets.length; k++) {
+              if (k > 1 && targets[ti + k].length < 3) continue;
+              if (wMatch(targets[ti + k], heard[h].w)) {
+                for (var s = ti; s < ti + k; s++) st[s] = "skip";
+                st[ti + k] = heard[h].fin ? "fin" : "int";
+                ti = ti + k + 1;
+                break;
+              }
+            }
+          }
+          return { st: st, cursor: ti };
+        }
+        function heardList(S) {
+          var out = [];
+          srWords(S.prior + " " + S.sFin).forEach(function (w) { out.push({ w: w, fin: true }); });
+          srWords(S.sInt).forEach(function (w) { out.push({ w: w, fin: false }); });
+          return out;
+        }
+        function heardText(S) { return (S.prior + " " + S.sFin + " " + S.sInt).replace(/\s+/g, " ").trim(); }
+        function liveOn(S) {
+          var u = S.u;
+          if (u.entry.es) u.entry.es.classList.add("x-sr-on");
+          var head = el("p", "x-sr__live");
+          head.appendChild(el("span", "x-sr__mic", "🎙"));
+          head.appendChild(el("span", null, "正在听…请读"));
+          S.heardEl = el("p", "x-sr__heard");
+          var btns = el("div", "x-sr__btns");
+          btns.appendChild(srButton("■ 停止", function () { srFinish(S); }));
+          panelSet(u, [head, S.heardEl, btns]);
+          u.panel.classList.add("x-sr--live");
+        }
+        function liveOff(u) {
+          if (u.entry.es) u.entry.es.classList.remove("x-sr-on");
+          u.panel.classList.remove("x-sr--live");
+        }
+        function paintLive(S) {
+          if (S.done) return;
+          var spans = S.u.entry.spans, a = align(S.targets, heardList(S));
+          clearGrade(S.u);
+          a.st.forEach(function (st, k) {
+            var c = st === "fin" ? "x-sr-ok" : st === "int" ? "x-sr-heard" : st === "skip" ? "x-sr-skip" : "";
+            if (c) spans[S.idx[k]].classList.add(c);
+          });
+          if (a.cursor < S.targets.length) spans[S.idx[a.cursor]].classList.add("x-sr-next");
+          var t = heardText(S);
+          if (S.heardEl) S.heardEl.textContent = t ? "我听到的：" + t : "";
+          if (S.targets.length && a.cursor >= S.targets.length && !S.ended) {
+            S.ended = true;
+            clearTimeout(silT);
+            silT = setTimeout(function () { srFinish(S); }, 400);
+          }
+        }
+        function srRun(S, lang) {
+          if (S.done || S.my !== token) return;
+          var r;
+          try { r = new SR(); } catch (e) { return srFail(S, "无法创建语音识别（" + (e.name || e) + "）"); }
+          rec = r;
+          r.lang = lang;
+          r.continuous = true;
+          r.interimResults = true;
+          r.maxAlternatives = 1;
+          var err = null;
+          S.tried[lang] = 1;
+          if (S.langs[S.langs.length - 1] !== lang) S.langs.push(lang);
+          function log(n) { if (!S.done) S.ev.push(n); }
+          r.onstart = function () { log("start"); };
+          r.onaudiostart = function () { log("audiostart"); };
+          r.onsoundstart = function () { log("soundstart"); };
+          r.onspeechstart = function () { log("speechstart"); };
+          S.sFin = ""; S.sInt = "";
+          r.onresult = function (ev) {
+            log("result");
+            if (S.done || rec !== r) return;
+            var fin = "", inter = "";
+            for (var i = 0; i < ev.results.length; i++) {
+              var res = ev.results[i], t = ((res[0] && res[0].transcript) || "").trim();
+              if (!t) continue;
+              if (res.isFinal) {
+                // Android may repeat the whole transcript in each final result
+                if (fin && t.toLowerCase().indexOf(fin.toLowerCase()) === 0) fin = t;
+                else fin = (fin + " " + t).trim();
+              } else inter = (inter + " " + t).trim();
+            }
+            S.sFin = fin; S.sInt = inter;
+            if (fin || inter) {
+              clearTimeout(silT);
+              if (!S.ended) silT = setTimeout(function () { srFinish(S); }, 2500);
+            }
+            paintLive(S);
+          };
+          r.onerror = function (ev) { err = ev.error || "unknown"; log("error:" + err); };
+          r.onend = function () {
+            log("end");
+            if (rec !== r) return;
+            rec = null;
+            if (S.done || S.my !== token) return;
+            S.prior = (S.prior + " " + S.sFin + " " + S.sInt).trim();
+            S.sFin = ""; S.sInt = "";
+            if (err === "language-not-supported") {
+              var nextLang = ["es-ES", "es-MX"].filter(function (l) { return !S.tried[l]; })[0];
+              if (nextLang) { recLang = nextLang; return srRun(S, nextLang); }
+            }
+            if (err && MIC_ERR[err]) return srFail(S, MIC_ERR[err]);
+            if (err && err !== "no-speech" && err !== "aborted") {
+              if (heardText(S)) return srFinish(S);
+              return srFail(S, "语音识别出错（" + err + "）");
+            }
+            if (S.ended || Date.now() - S.t0 >= 15000 || ++S.restarts > 30) return srFinish(S);
+            paintLive(S);
+            setTimeout(function () { if (!S.done && S.my === token && !rec) srRun(S, recLang); }, 120);
+          };
+          try { r.start(); } catch (e) { rec = null; return srFail(S, "无法启动语音识别（" + (e.name || e) + "）"); }
+        }
+        function srStopRec(S) {
+          S.done = true;
+          clearTimeout(silT); clearTimeout(maxT);
+          if (rec) { var r = rec; rec = null; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+          liveOff(S.u);
+        }
+        function srFail(S, reason) {
+          if (S.done) return;
+          srStopRec(S);
+          clearGrade(S.u);
+          micError(S.u, reason, diagText(S));
+        }
+        function srFinish(S) {
+          if (S.done) return;
+          srStopRec(S);
+          var u = S.u, e = u.entry, heard = heardText(S);
+          if (!heard) {
+            clearGrade(u);
+            u.done = true;
+            srCur = null;
+            u.btn.setAttribute("aria-pressed", "false");
+            bar.classList.remove("x-playing");
+            panelSet(u, [el("p", "x-sr__score", "没听到声音，请检查麦克风权限后再试"), diagEl(diagText(S)), afterBtns(u)]);
+            return;
+          }
+          var all = srWords(heard).map(function (w) { return { w: w, fin: true }; });
+          var a = align(S.targets, all);
+          var cls = e.spans.map(function () { return ""; }), right = 0;
+          a.st.forEach(function (st, k) {
+            cls[S.idx[k]] = st === "fin" || st === "int" ? "x-sr-ok" : st === "skip" ? "x-sr-mid" : "x-sr-bad";
+            if (st === "fin" || st === "int") right++;
+          });
+          var best = { right: right, total: S.targets.length, score: S.targets.length ? right / S.targets.length : 0 };
+          var res = { heard: heard, right: best.right, total: best.total, cls: cls, diag: diagText(S) };
+          u.done = true;
+          srCur = null;
+          u.btn.setAttribute("aria-pressed", "false");
+          bar.classList.remove("x-playing");
+          lastFb = { key: u.key, res: res };
+          showResult(u, res);
+          // auto-mark: orange/red words, and the sentence below 70%
+          var changed = false;
+          cls.forEach(function (c, i) {
+            if (c !== "x-sr-mid" && c !== "x-sr-bad") return;
+            var k = e.spans[i]._k || wordKey(e.spans[i].textContent);
+            if (k && !hardW[k]) { hardW[k] = 1; hardWOrder.push(k); hardNote[k] = "自动标记"; changed = true; }
+          });
+          if (!e.isWord && best.total && best.score < 0.7 && !hardS[e.id]) { hardS[e.id] = 1; hardSOrder.push(e.id); changed = true; }
+          if (changed) hardChanged();
+        }
+        function showResult(u, res, restore) {
+          clearGrade(u);
+          res.cls.forEach(function (c, i) { if (c && u.entry.spans[i]) u.entry.spans[i].classList.add(c); });
+          var marks = res.cls.filter(function (c) { return c === "x-sr-mid" || c === "x-sr-bad"; }).length;
+          var score = el("p", "x-sr__score", res.right + "/" + res.total + " 个词读对");
+          var note = marks || res.right / (res.total || 1) < 0.7 ? el("p", "x-sr__status",
+            (marks ? "橙色、红色的词已加进难词本" : "") + (res.total && res.right / res.total < 0.7 && !u.entry.isWord ? (marks ? "，" : "") + "这句已标星" : "") + "。点单词可以单独听。") : null;
+          panelSet(u, [el("p", "x-sr__heard", "我听到的：" + res.heard), score, note, diagEl(res.diag), afterBtns(u)]);
+        }
+
+        // ---------- controls ----------
+        var speedBtn = document.getElementById("speedbtn"), ratesBox = document.getElementById("rates");
+        function setSpeedOpen(open) {
+          ratesBox.classList.toggle("is-open", open);
+          speedBtn.setAttribute("aria-expanded", String(open));
+        }
+        function setRate(r, save) {
+          rate = r;
+          applyRate(player);
+          applyRate(wordPlayer);
+          document.querySelectorAll("[data-rate]").forEach(function (o) { o.setAttribute("aria-pressed", String(parseFloat(o.dataset.rate) === r)); });
+          document.getElementById("speedval").textContent = r + "×";
+          speedBtn.setAttribute("aria-label", "语速 " + r + "×");
+          if (save) { try { window.sessionStorage.setItem("x-rate", String(r)); } catch (e) {} }
+        }
+        speedBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setSpeedOpen(!ratesBox.classList.contains("is-open"));
+        });
+        document.querySelectorAll("[data-rate]").forEach(function (b) {
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            setRate(parseFloat(b.dataset.rate), true);
+            setSpeedOpen(false);
+            speedBtn.focus();
+          });
+        });
+        document.addEventListener("click", function (e) {
+          if (!ratesBox.contains(e.target) && e.target !== speedBtn) setSpeedOpen(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && ratesBox.classList.contains("is-open")) { setSpeedOpen(false); speedBtn.focus(); }
+        });
+        window.addEventListener("scroll", function () { if (ratesBox.classList.contains("is-open")) setSpeedOpen(false); }, { passive: true });
+        (function () {
+          var saved = null;
+          try { saved = parseFloat(window.sessionStorage.getItem("x-rate")); } catch (e) {}
+          if ([0.75, 0.8, 0.85, 0.9, 0.95, 1].indexOf(saved) >= 0) setRate(saved, false);
+        })();
+        var rep = document.getElementById("repeat");
+        rep.addEventListener("click", function () {
+          repeat = !repeat;
+          rep.setAttribute("aria-pressed", String(repeat));
+        });
+        document.getElementById("stopall").addEventListener("click", stopAll);
+
+        var shBtn = document.getElementById("shadow");
+        shBtn.addEventListener("click", function () {
+          shadow = !shadow;
+          shBtn.setAttribute("aria-pressed", String(shadow));
+          bar.classList.toggle("x-shadow-on", shadow);
+        });
+        document.querySelectorAll("[data-shadow-n]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            shadowN = parseInt(b.dataset.shadowN, 10) || 1;
+            document.querySelectorAll("[data-shadow-n]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+          });
+        });
+        var mmBtn = document.getElementById("markmode");
+        mmBtn.addEventListener("click", function () {
+          markMode = !markMode;
+          mmBtn.setAttribute("aria-pressed", String(markMode));
+          document.body.classList.toggle("x-marking", markMode);
+        });
+
+        // ---------- 我的难词本 ----------
+        var revWords = document.getElementById("revwords"), revSents = document.getElementById("revsents");
+        var revAll = document.getElementById("revall"), shufBtn = document.getElementById("shuffle"), shuffleOn = false;
+        var revEntries = [];
+        function removeBtn(label, onClick) {
+          var b = el("button", "x-toggle", "移除");
+          b.type = "button";
+          b.setAttribute("aria-label", "移除：" + label);
+          b.addEventListener("click", onClick);
+          return b;
+        }
+        window.renderReview = function () {
+          revWords.innerHTML = "";
+          revSents.innerHTML = "";
+          var wEntries = [], sEntries = [];
+          hardWOrder.forEach(function (k) {
+            var row = el("div", "x-wrow");
+            var uri = WORD_AUDIO[k] || WORD_AUDIO[k.replace(/ñ/g, "n")] || null;
+            var btn = el("button", "x-play");
+            btn.type = "button";
+            btn.innerHTML = ICON;
+            btn.setAttribute("aria-label", "播放：" + k);
+            var txt = el("div", "x-wrow__txt");
+            var es = el("span", "x-wrow__es");
+            es.lang = "es";
+            var sp = el("span", "x-w x-hard", k);
+            es.appendChild(sp);
+            txt.appendChild(es);
+            txt.appendChild(el("span", "x-wrow__zh", (GLOSS[k] || "（暂无释义）") + (hardNote[k] ? " · " + hardNote[k] : "")));
+            var entry = { id: "w:" + k, isWord: true, src: uri, spans: [sp], map: [], words: [], btn: btn, es: es };
+            if (!uri) btn.disabled = true;
+            else wEntries.push(entry);
+            btn.addEventListener("click", function () {
+              if (btn.classList.contains("is-playing")) stopAll();
+              else runQueue([entry]);
+            });
+            sp._k = k;
+            sp.addEventListener("click", function () { if (uri) runQueue([entry]); });
+            var mu = micUnit(entry, "rev:w:" + k, false);
+            row.appendChild(btn);
+            row.appendChild(txt);
+            row.appendChild(mu.btn);
+            row.appendChild(removeBtn(k, function () { toggleWord(k); }));
+            revWords.appendChild(row);
+            revWords.appendChild(mu.panel);
+          });
+          hardSOrder.forEach(function (id) {
+            var info = SENT[id] || {};
+            var line = el("div", "x-line");
+            var s = sentence(id, info.who ? el("span", "x-who", info.who) : null, info.text || id, true, info.zh, info.grammar, info.wd);
+            if (AUDIO[id]) sEntries.push(s.entry);
+            line.appendChild(s.row);
+            var foot = el("div", "x-line__foot");
+            foot.appendChild(removeBtn(info.text || id, function () { toggleSentence(id); }));
+            line.appendChild(foot);
+            revSents.appendChild(line);
+          });
+          if (!hardWOrder.length) revWords.appendChild(el("p", "x-empty", "还没有难词。长按任意单词，或打开“标词模式”后点单词。"));
+          if (!hardSOrder.length) revSents.appendChild(el("p", "x-empty", "还没有难句。点句子下方的 ☆ 就能加进来。"));
+          revEntries = wEntries.concat(sEntries);
+          revAll.disabled = !revEntries.length;
+          requestAnimationFrame(checkUse);
+          document.getElementById("wcount").textContent = hardWOrder.length;
+          document.getElementById("scount").textContent = hardSOrder.length;
+          document.getElementById("hardcount").textContent = hardWOrder.length + hardSOrder.length;
+          if (active && !active.btn.isConnected) stopAll();
+        };
+        revAll.addEventListener("click", function () {
+          if (revAll.getAttribute("aria-pressed") === "true") return stopAll();
+          var list = revEntries.slice();
+          if (shuffleOn) {
+            for (var i = list.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1)), t = list[i];
+              list[i] = list[j]; list[j] = t;
+            }
+          }
+          runQueue(list, revAll);
+        });
+        shufBtn.addEventListener("click", function () {
+          shuffleOn = !shuffleOn;
+          shufBtn.setAttribute("aria-pressed", String(shuffleOn));
+        });
+        window.renderReview();
+      })();
+    </script>
+    <script src="hark.js"></script>
+  </body>
+</html>
