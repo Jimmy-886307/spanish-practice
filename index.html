@@ -287,6 +287,40 @@
       .x-sgrp { margin-top: 14px; scroll-margin-top: 80px; }
       .x-sgrp > h3 { font: var(--type-heading); margin: 0 0 2px; }
       .x-sgrp > p { margin: 0 0 6px; font: var(--type-small); color: var(--text-secondary); }
+
+      /* ---- 紧凑排版 & 显示设置 ---- */
+      body.x-compact .page { gap: 8px; padding-block: 6px 24px; }
+      body.x-compact .main { gap: 8px; }
+      body.x-compact .hero { min-height: 0; }
+      body.x-compact .hero__copy { padding-block: 14px !important; }
+      body.x-compact .hero h1 { font-size: 28px; line-height: 1.15; }
+      body.x-compact .section { padding-block: 16px 6px; }
+      body.x-compact .section > * + * { margin-top: 10px; }
+      body.x-compact .section > .head + * { margin-top: 0; }
+      body.x-compact .head { margin-bottom: 8px; gap: 2px 20px; }
+      body.x-compact .head h2 { font-size: 22px; line-height: 1.2; }
+      body.x-compact .head__sub { font-size: 13px; }
+      body.x-compact .x-bar { margin-bottom: 6px; }
+      body.x-compact .x-items { gap: 6px; }
+      body.x-compact .x-card { padding: 10px 12px; }
+      body.x-compact .x-es { font-size: 20px; line-height: 1.3; }
+      body.x-compact .x-ex .x-es, body.x-compact .x-line .x-es { font-size: 17px; }
+      body.x-compact .x-ex { margin-top: 6px; padding: 8px 10px; }
+      body.x-compact .x-line { padding: 6px 0; }
+      body.x-compact .x-use, body.x-compact .x-zh { margin-top: 1px; }
+      body.x-compact .fineprint { font-size: 12px; line-height: 1.45; }
+      body.x-compact .x-lt { min-height: 54px; }
+      body.x-compact .x-lt b { font-size: 21px; }
+      body.x-compact .x-syl { min-height: 40px; min-width: 50px; font-size: 18px; }
+      body.x-compact .x-srow { padding: 8px 0; }
+      body.x-compact .x-toc__a { padding: 6px 10px; min-height: 0; }
+      body.x-compact .x-toc { gap: 8px; }
+      .x-view { position: absolute; top: calc(100% + 6px); left: 6px; right: 6px; z-index: 30; display: none; padding: 10px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-m); background: var(--fill-primary-on); box-shadow: var(--hark-shadow); }
+      .x-view.is-open { display: grid; gap: 8px; }
+      .x-view__row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .x-view__row > span { font: var(--type-small); color: var(--text-secondary); min-width: 36px; }
+      .x-view button { min-height: 40px; padding: 0 12px; border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); background: transparent; color: var(--text-primary); font: var(--type-small); cursor: pointer; }
+      .x-view button[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
     </style>
   </head>
   <body>
@@ -304,6 +338,7 @@
         <div class="x-bar" id="bar" role="toolbar" aria-label="播放设置">
           <div class="x-bar__row">
             <button type="button" class="x-toggle x-speed" id="speedbtn" aria-haspopup="true" aria-expanded="false" aria-controls="rates" aria-label="语速 1×"><span id="speedval">1×</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button>
+            <button type="button" class="x-toggle" id="viewbtn" aria-expanded="false" aria-controls="viewbox">Aa 显示</button>
             <button type="button" class="x-toggle" id="repeat" aria-pressed="false" aria-label="重复">🔁 重复</button>
             <button type="button" class="x-toggle" id="shadow" aria-pressed="false" aria-label="跟读模式">🗣 跟读</button>
             <span class="x-seg x-shadow-n" role="group" aria-label="每句跟读次数">
@@ -324,6 +359,14 @@
             <button type="button" data-rate="0.9" aria-pressed="false">0.9×</button>
             <button type="button" data-rate="0.95" aria-pressed="false">0.95×</button>
             <button type="button" data-rate="1" aria-pressed="true">1×</button>
+          </div>
+          <div class="x-view" id="viewbox" role="group" aria-label="显示设置">
+            <div class="x-view__row"><span>字号</span>
+              <button type="button" data-zoom="0.85">小</button><button type="button" data-zoom="0.92">偏小</button><button type="button" data-zoom="1">标准</button><button type="button" data-zoom="1.12">大</button><button type="button" data-zoom="1.25">特大</button>
+            </div>
+            <div class="x-view__row"><span>间距</span>
+              <button type="button" data-compact="1">紧凑</button><button type="button" data-compact="0">宽松</button>
+            </div>
           </div>
           <div class="x-turn" id="turn" role="status" aria-live="polite">
             <span>轮到你说…</span>
@@ -1691,7 +1734,7 @@
     </script>
     <script src="hark.js"></script>
 
-    <script src="abc_data.js"></script>
+    <script src="abc_data.js?v=2"></script>
     <script>
       (function () {
         var ABC = window.ABC || { letters: [], groups: [] }, AA = window.ABC_AUDIO || {};
@@ -1796,6 +1839,31 @@
         var fab = document.getElementById("fab"), toc = document.getElementById("toc");
         function fabCheck() { var r = toc.getBoundingClientRect(); fab.classList.toggle("is-on", r.bottom < 0); }
         window.addEventListener("scroll", fabCheck, { passive: true }); fabCheck();
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var vb = document.getElementById("viewbtn"), box = document.getElementById("viewbox"), main = document.querySelector(".main");
+        function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+        function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function apply() {
+          var z = get("x-zoom", "1"), c = get("x-compact", "1");
+          main.style.zoom = z === "1" ? "" : z;
+          document.body.classList.toggle("x-compact", c === "1");
+          box.querySelectorAll("[data-zoom]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.zoom === z)); });
+          box.querySelectorAll("[data-compact]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.compact === c)); });
+        }
+        vb.addEventListener("click", function (e) { e.stopPropagation(); var o = !box.classList.contains("is-open"); box.classList.toggle("is-open", o); vb.setAttribute("aria-expanded", String(o)); });
+        box.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var b = e.target.closest("button"); if (!b) return;
+          if (b.dataset.zoom) put("x-zoom", b.dataset.zoom);
+          if (b.dataset.compact) put("x-compact", b.dataset.compact);
+          apply();
+        });
+        document.addEventListener("click", function () { box.classList.remove("is-open"); vb.setAttribute("aria-expanded", "false"); });
+        apply();
       })();
     </script>
   </body>
