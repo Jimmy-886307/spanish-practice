@@ -990,7 +990,9 @@
 
         // ---------- 跟读：play once, listen, grade ----------
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-        var rec = null, recLang = "es-DO", srCur = null, silT = 0, maxT = 0, lastFb = null;
+        var IS_ANDROID = /Android/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.userAgent || ""));
+        var LANGS = ["es-US", "es-ES", "es-MX", "es-DO"];
+        var rec = null, recLang = "es-US", srCur = null, silT = 0, maxT = 0, lastFb = null;
         var MIC_ERR = {
           "not-allowed": "麦克风权限被拒绝（not-allowed）",
           "service-not-allowed": "浏览器或页面不允许语音识别服务（service-not-allowed）",
@@ -1236,19 +1238,31 @@
           try { r = new SR(); } catch (e) { return srFail(S, "无法创建语音识别（" + (e.name || e) + "）"); }
           rec = r;
           r.lang = lang;
-          r.continuous = true;
+          r.continuous = !IS_ANDROID;
           r.interimResults = true;
           r.maxAlternatives = 1;
           var err = null;
           S.tried[lang] = 1;
           if (S.langs[S.langs.length - 1] !== lang) S.langs.push(lang);
           function log(n) { if (!S.done) S.ev.push(n); }
-          r.onstart = function () { log("start"); };
-          r.onaudiostart = function () { log("audiostart"); };
+          var gotAudio = false, wd = 0;
+          r.onstart = function () {
+            log("start");
+            clearTimeout(wd);
+            wd = setTimeout(function () {
+              if (gotAudio || rec !== r || S.done) return;
+              log("stuck:" + lang);
+              var nl = LANGS.filter(function (l) { return !S.tried[l]; })[0];
+              rec = null; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {}
+              if (nl) { recLang = nl; srRun(S, nl); } else srFail(S, "手机的语音识别服务没有反应。请确认已安装并更新「Google」应用，并在 设置→Google→语音 里下载西班牙语");
+            }, 4000);
+          };
+          r.onaudiostart = function () { gotAudio = true; log("audiostart"); };
           r.onsoundstart = function () { log("soundstart"); };
           r.onspeechstart = function () { log("speechstart"); };
           S.sFin = ""; S.sInt = "";
           r.onresult = function (ev) {
+            gotAudio = true;
             log("result");
             if (S.done || rec !== r) return;
             var fin = "", inter = "";
@@ -1270,6 +1284,7 @@
           };
           r.onerror = function (ev) { err = ev.error || "unknown"; log("error:" + err); };
           r.onend = function () {
+            clearTimeout(wd);
             log("end");
             if (rec !== r) return;
             rec = null;
@@ -1277,7 +1292,7 @@
             S.prior = (S.prior + " " + S.sFin + " " + S.sInt).trim();
             S.sFin = ""; S.sInt = "";
             if (err === "language-not-supported") {
-              var nextLang = ["es-ES", "es-MX"].filter(function (l) { return !S.tried[l]; })[0];
+              var nextLang = LANGS.filter(function (l) { return !S.tried[l]; })[0];
               if (nextLang) { recLang = nextLang; return srRun(S, nextLang); }
             }
             if (err && MIC_ERR[err]) return srFail(S, MIC_ERR[err]);
