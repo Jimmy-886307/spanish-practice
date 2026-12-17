@@ -1256,7 +1256,7 @@
             wd = setTimeout(function () {
               if (gotAudio || rec !== r || S.done) return;
               log("stuck:" + lang);
-              var nl = LANGS.filter(function (l) { return !S.tried[l]; })[0];
+              var nl = null;
               rec = null; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {}
               if (nl) { recLang = nl; srRun(S, nl); }
               else {
@@ -1265,7 +1265,7 @@
                 srStopRec(S); clearGrade(S.u); S.u.live = null;
                 recStart(S.u, "这台手机没有 Google 语音识别，已自动换成录音对比模式。");
               }
-            }, 4000);
+            }, 3000);
           };
           r.onaudiostart = function () { gotAudio = true; log("audiostart"); };
           r.onsoundstart = function () { log("soundstart"); };
@@ -1332,6 +1332,12 @@
           if (S.done) return;
           srStopRec(S);
           var u = S.u, e = u.entry, heard = heardText(S);
+          if (!heard && S.ev.indexOf("audiostart") < 0 && S.ev.indexOf("result") < 0) {
+            REC_MODE = true;
+            try { localStorage.setItem("x-recmode", "1"); } catch (x) {}
+            clearGrade(u); u.live = null;
+            return recStart(u, "这台手机的语音识别没有反应，已自动换成录音对比模式。");
+          }
           if (!heard) {
             clearGrade(u);
             u.done = true;
