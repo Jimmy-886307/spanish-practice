@@ -263,14 +263,15 @@
       .x-toc__a span { display: block; font: var(--type-small); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .x-fab { position: fixed; right: 14px; bottom: 18px; z-index: 40; display: none; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on); font: var(--type-label); text-decoration: none; box-shadow: var(--hark-shadow); }
       .x-fab.is-on { display: inline-flex; }
-      .x-abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
-      .x-lt { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70px; padding: 6px 2px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); cursor: pointer; }
-      .x-lt b { font: var(--weight-bold) 26px/1.1 var(--sans); }
+      .x-abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
+      .x-lt { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 3px 1px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); cursor: pointer; }
+      .x-lt b { font: var(--weight-bold) 19px/1.1 var(--sans); }
+      .x-lt span { font-size: 11px !important; line-height: 1.2; }
       .x-lt span { font: var(--type-small); color: var(--text-secondary); }
       .x-lt.x-on, .x-syl.x-on { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
       .x-lt.x-on span { color: var(--text-primary-on); }
-      .x-ltd { grid-column: 1 / -1; padding: 14px; border-radius: var(--r-s); background: var(--fill-tertiary); }
-      .x-ltd__big { font: var(--weight-bold) 34px/1.1 var(--sans); margin: 0 0 4px; }
+      .x-ltd { grid-column: 1 / -1; padding: 10px 12px; border-radius: var(--r-s); background: var(--fill-tertiary); }
+      .x-ltd__big { font: var(--weight-bold) 24px/1.1 var(--sans); margin: 0 0 2px; }
       .x-ltd p { margin: 4px 0; font: var(--type-body); }
       .x-ltd .x-row-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       .x-srow { padding: 12px 0; border-bottom: 1px solid var(--stroke-secondary); }
@@ -309,8 +310,7 @@
       body.x-compact .x-line { padding: 6px 0; }
       body.x-compact .x-use, body.x-compact .x-zh { margin-top: 1px; }
       body.x-compact .fineprint { font-size: 12px; line-height: 1.45; }
-      body.x-compact .x-lt { min-height: 54px; }
-      body.x-compact .x-lt b { font-size: 21px; }
+      body.x-compact .x-lt { min-height: 44px; }
       body.x-compact .x-syl { min-height: 40px; min-width: 50px; font-size: 18px; }
       body.x-compact .x-srow { padding: 8px 0; }
       body.x-compact .x-toc__a { padding: 6px 10px; min-height: 0; }
@@ -1734,7 +1734,7 @@
     </script>
     <script src="hark.js"></script>
 
-    <script src="abc_data.js?v=2"></script>
+    <script src="abc_data.js?v=3"></script>
     <script>
       (function () {
         var ABC = window.ABC || { letters: [], groups: [] }, AA = window.ABC_AUDIO || {};
@@ -1772,7 +1772,7 @@
         var grid = document.getElementById("abcgrid"), detail = null;
         ABC.letters.forEach(function (L) {
           var t = el("button", "x-lt"); t.type = "button";
-          t.appendChild(el("b", null, L.l === "CH" || L.l === "LL" || L.l === "RR" ? L.l.charAt(0) + L.l.slice(1).toLowerCase() : L.l + " " + L.l.toLowerCase()));
+          t.appendChild(el("b", null, L.l));
           t.appendChild(el("span", null, L.name));
           t.addEventListener("click", function () {
             qtok++; play(L.an, t);
