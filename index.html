@@ -280,6 +280,16 @@
       .x-srow__h b { font: var(--weight-bold) 20px/1.2 var(--sans); min-width: 40px; }
       .x-syls { display: flex; flex-wrap: wrap; gap: 6px; }
       .x-syl { min-width: 58px; min-height: 48px; padding: 0 12px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); font: var(--weight-medium) 20px/1 var(--sans); cursor: pointer; }
+      .x-vrow { padding: 10px 0; border-top: 1px solid var(--stroke-primary); }
+      .x-vrow:first-of-type { border-top: 0; }
+      .x-vhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .x-vhead .x-syl { min-width: 0; min-height: 40px; font-size: 18px; }
+      .x-vzh { font: var(--type-label); color: var(--text-primary); }
+      .x-vf { font: var(--type-small); color: var(--text-secondary); margin: 4px 0 0; }
+      .x-vex { display: block; width: 100%; text-align: left; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); font: var(--type-label); cursor: pointer; }
+      .x-vex small { display: block; color: var(--text-secondary); font-weight: 400; margin-top: 2px; }
+      .x-vex.x-on { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-vex.x-on small { color: var(--text-primary-on); }
       .x-snote { margin: 8px 0 0; font: var(--type-small); color: var(--text-secondary); }
       .x-sex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
       .x-sex .x-syl { font: var(--type-label); min-height: var(--tap); }
@@ -393,6 +403,8 @@
           <div class="head"><h2>拼读表</h2><p class="head__sub">像拼音一样：辅音 + 元音。点格子听一个音，点“▶ 整行”连着听 ma me mi mo mu。</p></div>
           <div id="silbody"></div>
         </section>
+
+        <div id="vocab"></div>
 
         <section class="section" id="review" data-nav="难词本">
           <div class="head">
@@ -1839,6 +1851,56 @@
         var fab = document.getElementById("fab"), toc = document.getElementById("toc");
         function fabCheck() { var r = toc.getBoundingClientRect(); fab.classList.toggle("is-on", r.bottom < 0); }
         window.addEventListener("scroll", fabCheck, { passive: true }); fabCheck();
+      })();
+    </script>
+
+    <script src="vocab_data.js?v=2"></script>
+    <script>
+      (function () {
+        var V = window.VOCAB || [], VA = window.VOCAB_AUDIO || {}, box = document.getElementById("vocab");
+        var au = new Audio(), on = null;
+        function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+        function mark(b) { if (on) on.classList.remove("x-on"); on = b; if (b) b.classList.add("x-on"); }
+        document.addEventListener("play", function (e) { if (e.target !== au) { au.pause(); mark(null); } }, true);
+        function play(k, b) {
+          if (!VA[k]) return;
+          var s = document.getElementById("stopall"); if (s) s.click();
+          au.pause(); au.src = VA[k]; mark(b);
+          au.onended = au.onerror = function () { mark(null); };
+          var p = au.play(); if (p && p.catch) p.catch(function () { mark(null); });
+        }
+        var links = [];
+        V.forEach(function (sec) {
+          var S = el("section", "section"); S.id = sec.id; S.setAttribute("data-nav", sec.t);
+          var h = el("div", "head"); h.appendChild(el("h2", null, sec.t)); h.appendChild(el("p", "head__sub", sec.sub + "。点单词听读音，点例句听整句。")); S.appendChild(h);
+          sec.groups.forEach(function (g) {
+            var gb = el("div", "x-sgrp"); gb.id = g.id; gb.appendChild(el("h3", null, g.t));
+            var card = el("div", "x-card");
+            g.items.forEach(function (it) {
+              var r = el("div", "x-vrow"), hd = el("div", "x-vhead");
+              var w = el("button", "x-syl", "▶ " + it.es); w.type = "button";
+              w.addEventListener("click", function () { play(it.a, w); });
+              hd.appendChild(w); hd.appendChild(el("span", "x-vzh", it.zh)); r.appendChild(hd);
+              if (it.f) r.appendChild(el("p", "x-vf", "变位：" + it.f));
+              if (it.n) r.appendChild(el("p", "x-vf", "用法：" + it.n));
+              var ex = el("button", "x-vex"); ex.type = "button";
+              ex.appendChild(document.createTextNode("▶ " + it.ex)); ex.appendChild(el("small", null, it.exzh));
+              ex.addEventListener("click", function () { play(it.ea, ex); });
+              r.appendChild(ex); card.appendChild(r);
+            });
+            gb.appendChild(card); S.appendChild(gb);
+          });
+          box.appendChild(S);
+          var a = el("a", "x-toc__a"); a.href = "#" + sec.id; a.appendChild(el("b", null, sec.t));
+          var n = 0; sec.groups.forEach(function (g) { n += g.items.length; });
+          a.appendChild(el("span", null, n + " 个 · " + sec.sub)); links.push(a);
+        });
+        var tb = document.getElementById("tocbody");
+        if (tb && links.length) {
+          var c = el("div", "x-card"); c.appendChild(el("h3", null, "词汇"));
+          var l = el("div", "x-toc__list"); links.forEach(function (x) { l.appendChild(x); }); c.appendChild(l);
+          tb.insertBefore(c, tb.lastElementChild);
+        }
       })();
     </script>
 
