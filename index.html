@@ -236,6 +236,40 @@
         background: var(--fill-primary-on); color: var(--text-primary); box-shadow: var(--hark-shadow);
       }
       .x-pop[hidden] { display: none; }
+      .x-pop__info { white-space: pre-line; }
+      .x-pop__hint { font: var(--type-caption); color: var(--text-secondary); margin: 2px 0 0; }
+      .x-w.x-key { color: #c2410c; font-weight: 600; text-decoration: underline 2px #fb923c; text-underline-offset: 3px; }
+      .x-tip { font: var(--type-small); margin: 6px 0 0; padding: 6px 10px; border-radius: var(--r-s); background: color-mix(in srgb, #ffd60a 20%, transparent); }
+      .x-cat { font: var(--type-small); color: var(--text-secondary); margin: 0; }
+      .x-done { margin-top: 6px; }
+      details.x-tocd > summary { cursor: pointer; font: var(--type-label); font-weight: var(--weight-medium); padding: 6px 2px; list-style: none; }
+      details.x-tocd > summary::before { content: "▸ "; }
+      details.x-tocd[open] > summary::before { content: "▾ "; }
+      .x-fun { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .x-fun__stat { font: var(--type-label); padding: 4px 10px; border-radius: var(--r-pill); background: var(--fill-tertiary); white-space: nowrap; }
+      .x-fun__bar { flex: 1 1 100%; height: 6px; border-radius: 3px; background: var(--fill-tertiary); overflow: hidden; }
+      .x-fun__bar i { display: block; height: 100%; background: var(--fill-system-green); }
+      .x-modal { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
+      .x-modal[hidden] { display: none; }
+      .x-modal__card { position: relative; width: min(460px, 100%); max-height: 90vh; overflow: auto; padding: 14px; border-radius: var(--r-m); background: var(--fill-primary-on); color: var(--text-primary); box-shadow: var(--hark-shadow); }
+      .x-modal__x { position: absolute; top: 6px; right: 6px; min-width: 40px; min-height: 40px; border: 0; background: transparent; font-size: 20px; color: var(--text-primary); }
+      .x-q__n { font: var(--type-small); color: var(--text-secondary); margin: 0 40px 0 0; }
+      .x-q__es { font-size: 20px; line-height: 1.35; margin: 8px 0 4px; }
+      .x-q__zh { font: var(--type-small); color: var(--text-secondary); margin: 0; }
+      .x-q__opts { display: grid; gap: 6px; margin-top: 10px; }
+      .x-q__opt { min-height: 44px; text-align: left; padding: 8px 12px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: transparent; color: var(--text-primary); font: var(--type-label); }
+      .x-q__opt.ok { background: color-mix(in srgb, var(--fill-system-green) 32%, transparent); }
+      .x-q__opt.bad { background: color-mix(in srgb, var(--fill-system-red) 25%, transparent); }
+      .x-q__row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+      .x-card__big { font-size: 26px; margin: 14px 0 6px; }
+      body.x-compact .section { padding-block: 10px 4px; }
+      body.x-compact .section > * + * { margin-top: 6px; }
+      body.x-compact .head { margin-bottom: 4px; }
+      body.x-compact .x-card { padding: 8px 10px; }
+      body.x-compact .x-line { padding: 4px 0; }
+      body.x-compact .x-items { gap: 4px; }
+      body.x-compact .page { gap: 4px; }
+      body.x-compact .main { gap: 4px; }
       .x-pop__txt { min-width: 0; padding-top: 2px; }
       .x-pop__head { font: var(--type-label); }
       .x-pop__head b { font-weight: var(--weight-bold); margin-right: 6px; }
@@ -387,6 +421,10 @@
 
         <p class="fineprint">点圆形按钮播放整句，单词会随声音高亮；点任意单词只听这个词。“重复”开启后每句播两遍，中间停 1 秒。“跟读模式”开启后，每句播完会留出句长 1.5 倍（至少 2 秒）的空白让你大声跟读，可选每句练 1–3 遍。点 ☆ 标记整句；长按单词或开“标词模式”后点单词，可标记难词。点“🎤 跟读”直接开始听你读（不先播录音），读到的词即时变绿，黄色标记是下一个词；读完、停顿 2.5 秒或满 15 秒自动停下并逐词打分：读错的词自动进难词本，低于 70% 的句子自动标星。</p>
 
+        <section class="section" id="fun" data-nav="今日">
+          <div class="x-fun" id="funbox"></div>
+        </section>
+
         <section class="section" id="toc" data-nav="目录">
           <div class="head"><h2>章节目录</h2><p class="head__sub">想学哪里就点哪里。右下角的“☰ 目录”随时带你回来。</p></div>
           <div class="x-toc" id="tocbody"></div>
@@ -430,6 +468,7 @@
         </section>
       </main>
       <a class="x-fab" id="fab" href="#toc">☰ 目录</a>
+      <div class="x-modal" id="xmodal" hidden><div class="x-modal__card" role="dialog"><button type="button" class="x-modal__x" id="xmclose" aria-label="关闭">×</button><div id="xmbody"></div></div></div>
       <footer class="foot">
         <p>跟着读，大声说。¡Dale!</p>
         <nav aria-label="回到各课" data-auto></nav>
@@ -454,6 +493,33 @@
         }
         function norm(s) {
           return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9ñ]/g, "");
+        }
+
+        var GL = {}, KY = {};
+        LESSONS.forEach(function (L) {
+          function reg(o) { if (o && o.id) { GL[o.id] = o.gloss || []; KY[o.id] = L.keys || []; } }
+          (L.items || []).forEach(function (it) { reg(it); reg(it.ex); });
+          (L.dialog || []).forEach(reg);
+        });
+        function nz(s) { return String(s).split(/\s+/).map(norm).filter(Boolean).join(" "); }
+        function markKeys(entry, keys) {
+          entry.keyAt = {};
+          keys.forEach(function (k) {
+            var toks = String(k.w || "").split(/\s+/).map(norm).filter(Boolean), n = toks.length;
+            if (!n) return;
+            for (var i = 0; i + n <= entry.spans.length; i++) {
+              var ok = true;
+              for (var j = 0; j < n; j++) if (norm(entry.spans[i + j].textContent) !== toks[j]) { ok = false; break; }
+              if (ok) for (var j2 = 0; j2 < n; j2++) { entry.spans[i + j2].classList.add("x-key"); entry.keyAt[i + j2] = k; }
+            }
+          });
+        }
+        function noteSeen(entry, si) {
+          try {
+            var k = wordKey(entry.spans[si].textContent); if (!k) return;
+            var a = JSON.parse(localStorage.getItem("x-seen") || "[]").filter(function (x) { return x !== k; });
+            a.unshift(k); localStorage.setItem("x-seen", JSON.stringify(a.slice(0, 80)));
+          } catch (e) {}
         }
 
         function glossList(pairs) {
@@ -586,8 +652,10 @@
               ev.preventDefault();
               if (suppress) { suppress = false; return; }
               if (markMode) { toggleWord(s.textContent); return; }
+              if (chunkTap(entry, si)) return;
               tapWord(entry, si);
               showPop(entry, si);
+              noteSeen(entry, si);
             });
           });
         }
@@ -600,14 +668,75 @@
         popInfo.lang = "zh-CN";
         popTxt.appendChild(popHead);
         popTxt.appendChild(popInfo);
+        var popHint = el("p", "x-pop__hint", "再点相邻的词，可连成词组");
+        popTxt.appendChild(popHint);
         var popSay = el("button", "x-pop__say", "🔊");
         popSay.type = "button";
         pop.appendChild(popTxt);
         pop.appendChild(popSay);
         document.body.appendChild(pop);
         pop.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        var sel = null;
+        function clearSel() {
+          if (sel) for (var i = sel.a; i <= sel.b; i++) if (sel.entry.spans[i]) sel.entry.spans[i].classList.remove("x-sel");
+          sel = null;
+        }
+        function playRange(e, a, b) {
+          if (!AUDIO[e.id]) return;
+          var wa = -1, wb = -1;
+          e.map.forEach(function (si, wi) { if (si >= a && si <= b) { if (wa < 0) wa = wi; wb = wi; } });
+          if (wa < 0) return;
+          stopAll();
+          var my = token;
+          bar.classList.add("x-playing");
+          playOnce(e, my, Math.max(0, e.words[wa].t - 0.03), e.words[wb].t + e.words[wb].d + 0.08, [wa, wb]).then(function (ok) {
+            if (ok) wait(400, my).then(function (still) { if (still) stopAll(); });
+          });
+        }
+        function chunkTap(e, si) {
+          if (pop.hidden || !sel || sel.entry !== e) return false;
+          var a = sel.a, b = sel.b;
+          if (si === a - 1) a = si; else if (si === b + 1) b = si; else return false;
+          if (b - a > 5) return false;
+          hidePop();
+          sel = { entry: e, a: a, b: b };
+          for (var i = a; i <= b; i++) e.spans[i].classList.add("x-sel");
+          popSpan = e.spans[a];
+          var txt = e.spans.slice(a, b + 1).map(function (x) { return x.textContent; }).join(" ").replace(/^[¿¡"(]+|[?!.,;:")]+$/g, "");
+          var q = nz(txt), mean = "", rel = [];
+          (e.gloss || []).forEach(function (g) {
+            var gq = nz(g[0]);
+            if (!gq) return;
+            if (gq === q) mean = g[1];
+            else if ((" " + gq + " ").indexOf(" " + q + " ") >= 0 || (" " + q + " ").indexOf(" " + gq + " ") >= 0) rel.push(g[0] + " = " + g[1]);
+          });
+          var parts = [], notes = [];
+          for (var j = a; j <= b; j++) {
+            var d = e.wd && e.wd[j];
+            if (d) parts.push((d.w || e.spans[j].textContent) + "：" + (d.zh || ""));
+            var k = e.keyAt && e.keyAt[j];
+            if (k && notes.indexOf(k.note) < 0) notes.push(k.note);
+          }
+          popHead.textContent = "";
+          var hb = el("b", null, txt); hb.lang = "es"; popHead.appendChild(hb);
+          var hz = el("span", null, mean || (rel.length ? "" : "（逐词意思见下）")); hz.lang = "zh-CN"; popHead.appendChild(hz);
+          var lines = [];
+          if (rel.length) lines.push("相关词组：" + rel.join("；"));
+          lines.push(parts.join(" · "));
+          notes.forEach(function (n) { lines.push("⚠ 注意：" + n); });
+          popInfo.textContent = lines.join("\n");
+          popInfo.hidden = false;
+          popHint.hidden = true;
+          popSay.setAttribute("aria-label", "重播：" + txt);
+          popSay.onclick = function () { playRange(e, a, b); };
+          pop.hidden = false;
+          placePop();
+          playRange(e, a, b);
+          return true;
+        }
         function hidePop() {
           pop.hidden = true;
+          clearSel();
           if (popSpan) popSpan.classList.remove("x-sel");
           popSpan = null;
           popSay.onclick = null;
@@ -639,6 +768,10 @@
           popHead.appendChild(zh);
           popInfo.textContent = d.info || "";
           popInfo.hidden = !d.info;
+          var kn = entry.keyAt && entry.keyAt[si];
+          if (kn) { popInfo.textContent = (d.info ? d.info + "\n" : "") + "⚠ 注意：" + kn.note; popInfo.hidden = false; }
+          popHint.hidden = false;
+          sel = { entry: entry, a: si, b: si };
           popSay.setAttribute("aria-label", "重播：" + (d.w || span.textContent));
           popSay.onclick = function () { tapWord(entry, si); };
           pop.hidden = false;
@@ -646,6 +779,7 @@
         }
         document.addEventListener("click", function (ev) {
           if (pop.hidden || pop.contains(ev.target) || (popSpan && popSpan.contains(ev.target))) return;
+          if (sel && sel.entry.spans.indexOf(ev.target) >= 0) return;
           hidePop();
         }, true);
         window.addEventListener("resize", function () { if (!pop.hidden) placePop(); });
@@ -744,7 +878,8 @@
           var es = el("p", "x-es");
           es.lang = "es";
           var ws = wordSpans(es, timing), spans = ws.spans, map = ws.map;
-          var entry = { id: id, spans: spans, map: map, words: timing.words, es: es, wd: wd || null };
+          var entry = { id: id, spans: spans, map: map, words: timing.words, es: es, wd: wd || null, gloss: GL[id] || [] };
+          markKeys(entry, KY[id] || []);
           attachWordTaps(entry);
           row.appendChild(es);
           if (zhText) row.appendChild(el("p", "x-zh", zhText));
@@ -793,7 +928,9 @@
             head.appendChild(eb);
           }
           head.appendChild(el("h2", null, L.lesson));
+          if (L.cat) head.appendChild(el("p", "x-cat", L.cat + (L.sub ? " · " + L.sub : "")));
           sec.appendChild(head);
+          sec.setAttribute("data-cat", L.cat || "");
 
           var list = el("div", "x-items");
           (L.items || []).forEach(function (it) {
@@ -856,11 +993,16 @@
             });
             sec.appendChild(dlg);
           }
+          if (L.tip) sec.appendChild(el("p", "x-tip", "💡 " + L.tip));
+          var dn = el("button", "x-toggle x-done", "✓ 这课学完了");
+          dn.type = "button"; dn.setAttribute("data-li", String(li)); dn.setAttribute("aria-pressed", "false");
+          sec.appendChild(dn);
           root.appendChild(sec);
         });
         requestAnimationFrame(checkUse);
         window.addEventListener("load", checkUse);
         window.addEventListener("resize", checkUse);
+        window.__x = { hard: function () { return hardWOrder.slice(); }, wordKey: wordKey, wordUri: wordUri, stop: function () { stopAll(); } };
         document.getElementById("meta").textContent = LESSONS.length + " 课 · " + count + " 句" + (vcount ? " · " + vcount + " 个词" : "") + "，都配了逐词同步的录音";
 
         // lookups for the review list: sentence text/zh, word gloss
@@ -1840,12 +1982,24 @@
         var pron = [link("#abc", "字母表", "27 个字母 + ch、ll、rr，点了就发音")];
         ABC.groups.forEach(function (g) { pron.push(link("#" + g.id, g.t, g.sub)); });
         tb.appendChild(block("发音入门", pron));
-        var LS = window.LESSONS || [], ls = [];
+        var LS = window.LESSONS || [], groups = {}, order = [];
+        var CORDER = ["店里工作", "人际聊天", "日常生活", "饮食", "身体与健康", "感受与心情", "住家", "方位与出行", "租房与合同", "银行与办事"];
         LS.forEach(function (L, i) {
+          var c = L.cat || "其他";
+          if (!groups[c]) { groups[c] = []; order.push(c); }
           var first = (L.items && L.items[0] && L.items[0].zh) || "";
-          ls.push(link("#lesson-" + (i + 1), L.lesson, first.replace(/（.*?）/g, "")));
+          groups[c].push(link("#lesson-" + (i + 1), L.lesson.replace("（进阶）", ""), (L.sub ? L.sub + " · " : "") + first.replace(/（.*?）/g, "")));
         });
-        tb.appendChild(block("课程（" + LS.length + " 课）", ls));
+        order.sort(function (x, y) { var a = CORDER.indexOf(x), b = CORDER.indexOf(y); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b); });
+        var cc = el("div", "x-card");
+        cc.appendChild(el("h3", null, "课程（" + LS.length + " 课，按主题）"));
+        order.forEach(function (c) {
+          var dt = el("details", "x-tocd"), sm = el("summary", null, c + "（" + groups[c].length + "）");
+          dt.appendChild(sm);
+          var l = el("div", "x-toc__list"); groups[c].slice().reverse().forEach(function (x) { l.appendChild(x); });
+          dt.appendChild(l); cc.appendChild(dt);
+        });
+        tb.appendChild(cc);
         tb.appendChild(block("复习", [link("#review", "我的难词本", "标过星的词和句子")]));
         // 浮动目录按钮
         var fab = document.getElementById("fab"), toc = document.getElementById("toc");
@@ -1926,6 +2080,186 @@
         });
         document.addEventListener("click", function () { box.classList.remove("is-open"); vb.setAttribute("aria-expanded", "false"); });
         apply();
+      })();
+    </script>
+    <script>
+      (function () {
+        var L = window.LESSONS || [], WA = window.WORD_AUDIO || {}, AU = window.AUDIO || {}, X = window.__x || {};
+        var box = document.getElementById("funbox"), modal = document.getElementById("xmodal"), mb = document.getElementById("xmbody");
+        if (!box || !X.wordKey) return;
+        function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+        function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+        function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        function fmt(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+        function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+        // 词库
+        var LEX = {}, SENTS = [];
+        L.forEach(function (l) {
+          function add(o) {
+            if (!o || !o.wd) return;
+            o.wd.forEach(function (d) {
+              var k = X.wordKey(d.w || "");
+              if (k && !LEX[k] && d.zh) LEX[k] = { w: String(d.w).replace(/^[¿¡"(]+|[?!.,;:")]+$/g, ""), zh: d.zh, info: d.info || "" };
+            });
+            if (o.text && o.wd.length >= 5) SENTS.push(o);
+          }
+          (l.items || []).forEach(function (it) { add(it); add(it.ex); });
+          (l.dialog || []).forEach(add);
+        });
+        var KEYS = Object.keys(LEX).filter(function (k) { return k.length >= 3 && WA[k] && LEX[k].zh.length <= 14; });
+        var au = new Audio();
+        function say(src) { if (!src) return; try { X.stop(); } catch (e) {} au.pause(); au.src = src; var p = au.play(); if (p && p.catch) p.catch(function () {}); }
+        // 打卡
+        var op = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () { try { markDay(); } catch (e) {} return op.apply(this, arguments); };
+        function markDay() { var ds = get("x-days", []), t = fmt(new Date()); if (ds.indexOf(t) < 0) { ds.push(t); put("x-days", ds.slice(-400)); render(); } }
+        function streak() {
+          var set = {}; get("x-days", []).forEach(function (d) { set[d] = 1; });
+          var n = 0, d = new Date(); if (!set[fmt(d)]) d.setDate(d.getDate() - 1);
+          while (set[fmt(d)]) { n++; d.setDate(d.getDate() - 1); }
+          return n;
+        }
+        // 复习卡组
+        function deck() {
+          var known = get("x-known", {}), now = Date.now(), out = [], seen = {};
+          [].concat(X.hard(), get("x-wrong", []), get("x-seen", []).slice(0, 30)).forEach(function (k) {
+            if (!k || seen[k] || !LEX[k]) return; seen[k] = 1;
+            if (known[k] && now - known[k] < 3 * 864e5) return;
+            out.push(k);
+          });
+          return out;
+        }
+        // 学完
+        function doneList() { return get("x-done", []); }
+        function syncDone() {
+          var dl = doneList();
+          document.querySelectorAll(".x-done").forEach(function (b) {
+            var on = dl.indexOf(+b.getAttribute("data-li")) >= 0;
+            b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "✓ 已学完" : "✓ 这课学完了";
+          });
+        }
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest(".x-done"); if (!b) return;
+          var li = +b.getAttribute("data-li"), dl = doneList(), i = dl.indexOf(li);
+          if (i >= 0) dl.splice(i, 1); else dl.push(li);
+          put("x-done", dl); markDay(); syncDone(); render();
+        });
+        function render() {
+          box.textContent = "";
+          var s = streak(), dn = doneList().length, q = get("x-quiz", {});
+          box.appendChild(el("span", "x-fun__stat", "🔥 连续 " + s + " 天"));
+          box.appendChild(el("span", "x-fun__stat", "📚 学完 " + dn + " / " + L.length + " 课"));
+          var qb = el("button", "x-toggle", q.d === fmt(new Date()) ? "🎯 今日 5 题 ✓ " + q.s + "/5" : "🎯 每日 5 题");
+          qb.type = "button"; qb.onclick = quiz; box.appendChild(qb);
+          var n = deck().length, cb = el("button", "x-toggle", "🃏 复习卡 " + n);
+          cb.type = "button"; cb.onclick = cards; box.appendChild(cb);
+          var bar = el("div", "x-fun__bar"), i = el("i"); i.style.width = (L.length ? Math.round(dn * 100 / L.length) : 0) + "%"; bar.appendChild(i); box.appendChild(bar);
+        }
+        function open() { modal.hidden = false; }
+        function close() { modal.hidden = true; au.pause(); mb.textContent = ""; render(); }
+        document.getElementById("xmclose").onclick = close;
+        modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+        // 每日 5 题
+        function pickKey(pref) {
+          if (pref.length && Math.random() < 0.5) return pref[Math.floor(Math.random() * pref.length)];
+          return KEYS[Math.floor(Math.random() * KEYS.length)];
+        }
+        function makeQs() {
+          var pref = deck().filter(function (k) { return WA[k]; }), qs = [], used = {};
+          while (qs.length < 3 && KEYS.length > 4) {
+            var k = pickKey(pref); if (used[k]) continue; used[k] = 1;
+            var opts = [LEX[k].zh], tries = 0;
+            while (opts.length < 4 && tries++ < 50) { var o = LEX[KEYS[Math.floor(Math.random() * KEYS.length)]].zh; if (opts.indexOf(o) < 0) opts.push(o); }
+            qs.push({ t: "listen", k: k, ans: LEX[k].zh, opts: shuffle(opts) });
+          }
+          var tries2 = 0;
+          while (qs.length < 5 && SENTS.length && tries2++ < 80) {
+            var o2 = SENTS[Math.floor(Math.random() * SENTS.length)];
+            var cand = []; o2.wd.forEach(function (d, i) { var k2 = X.wordKey(d.w || ""); if (k2.length >= 4 && LEX[k2] && !used[k2]) cand.push(i); });
+            if (!cand.length) continue;
+            var wi = cand[Math.floor(Math.random() * cand.length)], toks = o2.text.split(/\s+/);
+            if (toks.length !== o2.wd.length) continue;
+            var k3 = X.wordKey(o2.wd[wi].w); used[k3] = 1;
+            var right = LEX[k3].w, os = [right], t3 = 0;
+            while (os.length < 4 && t3++ < 50) { var w = LEX[KEYS[Math.floor(Math.random() * KEYS.length)]].w; if (os.indexOf(w) < 0 && X.wordKey(w) !== k3) os.push(w); }
+            var shown = toks.map(function (t, i) { return i === wi ? t.replace(/[^¿¡?!.,;:"()]+/, "____") : t; }).join(" ");
+            qs.push({ t: "fill", k: k3, s: o2, shown: shown, ans: right, opts: shuffle(os) });
+          }
+          return qs;
+        }
+        function quiz() {
+          var qs = makeQs(), qi = 0, score = 0;
+          open();
+          function show() {
+            mb.textContent = "";
+            if (qi >= qs.length) {
+              put("x-quiz", { d: fmt(new Date()), s: score }); markDay();
+              mb.appendChild(el("p", "x-card__big", score >= 4 ? "¡Qué chévere! " + score + " / " + qs.length : score + " / " + qs.length));
+              mb.appendChild(el("p", "x-q__zh", score >= 4 ? "很棒！错的词已放进复习卡。" : "错的词已放进复习卡，明天再来。"));
+              var r = el("div", "x-q__row"), a = el("button", "x-toggle", "再来 5 题"), c = el("button", "x-toggle", "关闭");
+              a.type = c.type = "button"; a.onclick = quiz; c.onclick = close; r.appendChild(a); r.appendChild(c); mb.appendChild(r);
+              return;
+            }
+            var q = qs[qi];
+            mb.appendChild(el("p", "x-q__n", "第 " + (qi + 1) + " / " + qs.length + " 题 · " + (q.t === "listen" ? "听音选意思" : "选词填空")));
+            if (q.t === "listen") {
+              var b = el("button", "x-toggle", "🔊 再听一遍"); b.type = "button"; b.onclick = function () { say(WA[q.k]); };
+              mb.appendChild(el("p", "x-q__es", "听一听，这是什么意思？")); mb.appendChild(b); say(WA[q.k]);
+            } else {
+              var es = el("p", "x-q__es", q.shown); es.lang = "es"; mb.appendChild(es);
+              mb.appendChild(el("p", "x-q__zh", q.s.zh || ""));
+            }
+            var box2 = el("div", "x-q__opts"), answered = false;
+            q.opts.forEach(function (o) {
+              var ob = el("button", "x-q__opt", o); ob.type = "button";
+              ob.onclick = function () {
+                if (answered) return; answered = true;
+                var ok = o === q.ans;
+                if (ok) score++; else { var w = get("x-wrong", []).filter(function (x) { return x !== q.k; }); w.unshift(q.k); put("x-wrong", w.slice(0, 60)); }
+                box2.querySelectorAll("button").forEach(function (x) { if (x.textContent === q.ans) x.classList.add("ok"); else if (x === ob) x.classList.add("bad"); });
+                var info = el("p", "x-q__zh", LEX[q.k].w + "：" + LEX[q.k].zh + (LEX[q.k].info ? "（" + LEX[q.k].info + "）" : ""));
+                mb.appendChild(info);
+                if (q.t === "fill" && AU[q.s.id]) say(AU[q.s.id]); else say(WA[q.k]);
+                var nx = el("button", "x-toggle", qi + 1 < qs.length ? "下一题 →" : "看结果"); nx.type = "button";
+                nx.onclick = function () { qi++; show(); };
+                var r = el("div", "x-q__row"); r.appendChild(nx); mb.appendChild(r);
+              };
+              box2.appendChild(ob);
+            });
+            mb.appendChild(box2);
+          }
+          show();
+        }
+        // 复习卡
+        function cards() {
+          var d = deck(), i = 0;
+          open();
+          function show() {
+            mb.textContent = "";
+            if (!d.length || i >= d.length) {
+              mb.appendChild(el("p", "x-card__big", d.length ? "¡Listo! 这轮复习完了" : "复习卡是空的"));
+              mb.appendChild(el("p", "x-q__zh", "点过的词、标过的难词、做错的题，都会自动进来。"));
+              return;
+            }
+            var k = d[i], x = LEX[k];
+            mb.appendChild(el("p", "x-q__n", (i + 1) + " / " + d.length));
+            var big = el("p", "x-card__big", x.w); big.lang = "es"; mb.appendChild(big);
+            var back = el("div"); back.hidden = true;
+            back.appendChild(el("p", "x-q__es", x.zh)); if (x.info) back.appendChild(el("p", "x-q__zh", x.info));
+            mb.appendChild(back);
+            var r = el("div", "x-q__row");
+            var s = el("button", "x-toggle", "🔊"); s.type = "button"; s.onclick = function () { say(WA[k]); };
+            var f = el("button", "x-toggle", "翻面看意思"); f.type = "button"; f.onclick = function () { back.hidden = false; f.hidden = true; };
+            var ok = el("button", "x-toggle", "记住了"); ok.type = "button";
+            ok.onclick = function () { var kn = get("x-known", {}); kn[k] = Date.now(); put("x-known", kn); put("x-wrong", get("x-wrong", []).filter(function (y) { return y !== k; })); i++; show(); };
+            var ag = el("button", "x-toggle", "再看看"); ag.type = "button"; ag.onclick = function () { d.push(k); i++; show(); };
+            [s, f, ok, ag].forEach(function (b) { r.appendChild(b); });
+            mb.appendChild(r);
+            say(WA[k]);
+          }
+          show();
+        }
+        syncDone(); render();
       })();
     </script>
   </body>
